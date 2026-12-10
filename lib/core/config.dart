@@ -1,28 +1,26 @@
-/// Configuração central do LibWiki.
+/// Build-time configuration for LibWiki.
 ///
-/// Para trocar os dados mockados pela API real, mude [useMock] para `false`
-/// e rode com `--dart-define=API_URL=https://sua-api`.
+/// Both values come from `--dart-define`:
+/// - `USE_MOCK` (default `true`): `true` uses in-memory mock data,
+///   `false` calls the real Java backend.
+/// - `API_URL` (default `http://localhost:8080`): backend base URL.
+///
+/// Example:
+/// `flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=API_URL=http://localhost:8080`
 library;
 
-/// `true`: usa [MockLibwikiRepository]. `false`: usa a API HTTP.
-const bool useMock = true;
+/// Backend base URL. The DevOps pipeline sets it with this exact name.
+const String apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:8080');
 
-/// Endereço da API. Configurável em tempo de build/execução:
-/// `flutter run -d chrome --dart-define=API_URL=http://localhost:8080`
-const String baseUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://localhost:8080',
-);
+/// `true`: `MockLibwikiRepository`. `false`: `HttpLibwikiRepository`.
+const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
 
-/// Repositório indexado (MVP: um único repositório).
+/// Indexed repository (MVP: a single repository).
 const String repoName = 'clinica-vet';
 
-/// Total de commits exibido na pílula da navbar.
-/// TODO(api): vir de um endpoint de status quando existir.
-const int repoCommitCount = 912;
+/// Placeholder web address of the mock repository, used by the mock data
+/// to fill `url` fields.
+const String mockRepoWebUrl = 'https://repo.exemplo/clinica-vet';
 
-/// Endereço web do repositório, usado em "Abrir no repositório".
-const String repoWebUrl = 'https://repo.exemplo/clinica-vet';
-
-String repoFileUrl(String path) => '$repoWebUrl/blob/main/$path';
-String repoCommitUrl(String hash) => '$repoWebUrl/commit/$hash';
+String mockRepoFileUrl(String path) => '$mockRepoWebUrl/blob/main/$path';
+String mockRepoCommitUrl(String hash) => '$mockRepoWebUrl/commit/$hash';

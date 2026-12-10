@@ -1,6 +1,6 @@
 import '../../core/formatters.dart';
 
-/// Tipo de item devolvido por `GET /search`.
+/// Type of an item returned by `GET /search`.
 enum ResultType {
   commit,
   file,
@@ -13,11 +13,14 @@ enum ResultType {
       };
 }
 
-/// Item de `GET /search`.
+/// A ticket reference at the end of a commit title, e.g. `... (#214)`.
+final _trailingTicket = RegExp(r'\s*\((#\d+|[A-Z][A-Z0-9]+-\d+)\)\s*$');
+
+/// One item of `GET /search`.
 ///
-/// Campos do contrato: type, title, snippet, path, author, date, url, id.
-/// Os campos marcados como "extensão" são opcionais: a UI funciona sem eles
-/// e eles precisam ser confirmados com o time do back-end.
+/// Contract fields: type, id (notes only), title, snippet, path, author,
+/// date, url. Every field may be `null`. The remaining fields are optional
+/// extensions: the UI works without them.
 class SearchResult {
   const SearchResult({
     required this.type,
@@ -38,62 +41,91 @@ class SearchResult {
   final ResultType type;
   final String title;
 
-  /// Trecho com `<mark>` ao redor do termo. Nunca renderizar como HTML.
+  /// Excerpt, possibly with `<mark>` around the term. Never render as HTML.
   final String snippet;
   final String path;
   final String author;
   final DateTime? date;
   final String? url;
 
-  /// Só preenchido em notas.
-  final String? id;
+  /// Notes only.
+  final int? id;
 
-  // Extensões opcionais.
+  /// Commits: read from a `ticket` field or from a trailing `(#123)` in the
+  /// title.
   final String? ticket;
+
+  /// Commits: read from a `hash` field or from the last segment of `url`.
   final String? hash;
+
+  // Optional extensions (not in the contract).
   final DateTime? reviewDate;
   final List<String> tags;
 
-  /// Arquivos: total de commits que tocaram o arquivo.
+  /// Files: total commits that touched the file.
   final int? commits;
+
+  /// Date for the "Revisar até" pill on notes: the review date when the API
+  /// sends one, otherwise the note's date.
+  DateTime? get noteReviewDate => reviewDate ?? date;
 
   factory SearchResult.fromJson(Map<String, dynamic> json) {
     final type = ResultType.parse(json['type']);
-    final url = json['url'] as String?;
-    var hash = json['hash'] as String?;
-    if (hash == null && type == ResultType.commit && url != null) {
-      hash = url.split('/').last;
+    final url = jsonString(json['url']);
+    var title = jsonString(json['title']) ?? '';
+    var ticket = jsonString(json['ticket']);
+    var hash = jsonString(json['hash']);
+
+    if (type == ResultType.commit) {
+      final m = _trailingTicket.firstMatch(title);
+      if (m != null) {
+        ticket ??= m.group(1);
+        title = title.substring(0, m.start);
+      }
+      if (hash == null && url != null && url.contains('/commit/')) {
+        hash = url.split('/').last;
+      }
     }
+
     return SearchResult(
       type: type,
-      title: json['title'] as String? ?? '',
-      snippet: json['snippet'] as String? ?? '',
-      path: json['path'] as String? ?? '',
-      author: json['author'] as String? ?? '',
+      title: title,
+      snippet: jsonString(json['snippet']) ?? '',
+      path: jsonString(json['path']) ?? '',
+      author: jsonString(json['author']) ?? '',
       date: parseApiDate(json['date']),
       url: url,
-      id: json['id']?.toString(),
-      ticket: json['ticket'] as String?,
+      id: jsonInt(json['id']),
+      ticket: ticket,
       hash: hash,
       reviewDate: parseApiDate(json['reviewDate']),
-      tags: (json['tags'] as List?)?.whereType<String>().toList() ?? const [],
-      commits: (json['commits'] as num?)?.toInt(),
+      tags: jsonStringList(json['tags']),
+      commits: jsonInt(json['commits']),
     );
   }
+}
 
-  Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'title': title,
-        'snippet': snippet,
-        'path': path,
-        'author': author,
-        'date': date == null ? null : toApiDate(date!),
-        'url': url,
-        'id': id,
-        if (ticket != null) 'ticket': ticket,
-        if (hash != null) 'hash': hash,
-        if (reviewDate != null) 'reviewDate': toApiDate(reviewDate!),
-        if (tags.isNotEmpty) 'tags': tags,
-        if (commits != null) 'commits': commits,
-      };
+/// Response of `GET /search?q=`.
+class SearchResponse {
+  const SearchResponse({
+    required this.query,
+    required this.total,
+    required this.results,
+  });
+
+  final String query;
+
+  /// Total reported by the API. Falls back to `results.length`.
+  final int total;
+  final List<SearchResult> results;
+
+  factory SearchResponse.fromJson(Map<String, dynamic> json) {
+    final results =
+        jsonObjectList(json['results']).map(SearchResult.fromJson).toList();
+    return SearchResponse(
+      query: jsonString(json['query']) ?? '',
+      total: jsonInt(json['total']) ?? results.length,
+      results: results,
+    );
+  }
 }

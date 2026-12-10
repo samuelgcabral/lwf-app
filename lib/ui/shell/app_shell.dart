@@ -169,7 +169,7 @@ class _RepoPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Repositório $repoName, $repoCommitCount commits indexados',
+      label: 'Repositório $repoName',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
@@ -192,9 +192,6 @@ class _RepoPill extends StatelessWidget {
             Text(repoName,
                 style: AppFonts.body(14, weight: FontWeight.w600,
                     color: AppColors.paper)),
-            const SizedBox(width: 6),
-            Text('· $repoCommitCount commits',
-                style: AppFonts.body(13, color: AppColors.navbarMuted)),
           ],
         ),
       ),

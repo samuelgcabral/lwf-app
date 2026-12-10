@@ -4,6 +4,7 @@ import '../data/models/history.dart';
 import '../data/models/related.dart';
 import '../data/repositories/libwiki_repository.dart';
 import 'load_status.dart';
+import 'session_paths.dart';
 
 enum TimelineTab {
   all('Tudo'),
@@ -14,9 +15,16 @@ enum TimelineTab {
   final String label;
 }
 
-/// Estado da página de um arquivo: histórico + arquivos relacionados.
+/// File page state: history plus related files.
 class FileProvider extends ChangeNotifier {
-  FileProvider(this._repo, this.path, {this.pageSize = 10});
+  FileProvider(
+    this._repo,
+    this.path, {
+    this.pageSize = 10,
+    SessionPaths? sessionPaths,
+  }) : _paths = sessionPaths;
+
+  final SessionPaths? _paths;
 
   final LibwikiRepository _repo;
   final String path;
@@ -47,6 +55,9 @@ class FileProvider extends ChangeNotifier {
       ]);
       _history = results[0] as FileHistory;
       _related = results[1] as List<RelatedFile>;
+      _paths
+        ?..add(path)
+        ..addAll(_related.map((r) => r.path));
       _status = _history!.history.isEmpty
           ? LoadStatus.empty
           : LoadStatus.success;

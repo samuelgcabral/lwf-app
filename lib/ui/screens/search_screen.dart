@@ -177,17 +177,7 @@ class _Hero extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (compact) ...[
-              title,
-              const SizedBox(height: 8),
-              const _IndexStatus(),
-            ] else
-              Row(
-                children: [
-                  Expanded(child: title),
-                  const _IndexStatus(),
-                ],
-              ),
+            title,
             const SizedBox(height: 22),
             if (compact) ...[
               field,
@@ -214,40 +204,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _IndexStatus extends StatelessWidget {
-  const _IndexStatus();
-
-  @override
-  Widget build(BuildContext context) {
-    final at = context.select<SearchProvider, DateTime?>((p) => p.indexedAt);
-    if (at == null) return const SizedBox.shrink();
-    final minutes = DateTime.now().difference(at).inMinutes;
-    final label = minutes < 1
-        ? 'Índice atualizado agora'
-        : minutes < 60
-            ? 'Índice atualizado há $minutes min'
-            : 'Índice atualizado há ${minutes ~/ 60} h';
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: const BoxDecoration(
-            color: AppColors.cyan,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(label,
-            style: AppFonts.body(14, weight: FontWeight.w500,
-                color: AppColors.cyanText)),
-      ],
-    );
-  }
-}
-
-// ----------------------------------------------------------- resultados
+// -------------------------------------------------------------- results
 
 class _Body extends StatelessWidget {
   const _Body();

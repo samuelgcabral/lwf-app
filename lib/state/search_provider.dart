@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/models/search_result.dart';
 import '../data/repositories/libwiki_repository.dart';
 import 'load_status.dart';
+import 'session_paths.dart';
 
 enum SortOrder {
   relevance('Mais relevantes'),
@@ -23,12 +24,19 @@ enum PeriodFilter {
   final int? days;
 }
 
-/// Estado da tela de busca. Filtros, ordenação e paginação são no cliente.
+/// Search screen state. Filters, counts, sorting and paging are client-side:
+/// the backend only returns `{ query, total, results }`.
 class SearchProvider extends ChangeNotifier {
-  SearchProvider(this._repo, {this.pageSize = 8, DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+  SearchProvider(
+    this._repo, {
+    this.pageSize = 8,
+    SessionPaths? sessionPaths,
+    DateTime Function()? clock,
+  })  : _paths = sessionPaths,
+        _clock = clock ?? DateTime.now;
 
   final LibwikiRepository _repo;
+  final SessionPaths? _paths;
   final DateTime Function() _clock;
   final int pageSize;
 
@@ -36,6 +44,7 @@ class SearchProvider extends ChangeNotifier {
   LoadStatus _status = LoadStatus.idle;
   String? _errorMessage;
   List<SearchResult> _results = const [];
+  int _total = 0;
   bool _stale = false;
   int _requestId = 0;
 
@@ -48,20 +57,19 @@ class SearchProvider extends ChangeNotifier {
   String get query => _query;
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
-  DateTime? get indexedAt => _repo.indexedAt;
   ResultType? get typeFilter => _type;
   Set<String> get authorFilter => Set.unmodifiable(_authors);
   PeriodFilter get period => _period;
   SortOrder get sort => _sort;
 
-  /// Total devolvido pela API, sem filtros.
-  int get totalCount => _results.length;
+  /// Total reported by the API (`total`), before client-side filters.
+  int get totalCount => _total;
 
   bool get hasActiveFilters =>
       _type != null || _authors.isNotEmpty || _period != PeriodFilter.all;
 
-  /// Faz a busca. Ignora repetições da mesma consulta já carregada,
-  /// a menos que [force] seja verdadeiro ou os dados estejam desatualizados.
+  /// Runs the search. Skips a repeat of the query already loaded,
+  /// unless [force] is true or the data is stale.
   Future<void> search(String rawQuery, {bool force = false}) async {
     final q = rawQuery.trim();
     final alreadyLoaded = q == _query &&
@@ -77,6 +85,7 @@ class SearchProvider extends ChangeNotifier {
 
     if (q.isEmpty) {
       _results = const [];
+      _total = 0;
       _status = LoadStatus.idle;
       notifyListeners();
       return;
@@ -84,14 +93,18 @@ class SearchProvider extends ChangeNotifier {
 
     _status = LoadStatus.loading;
     _results = const [];
+    _total = 0;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final results = await _repo.search(q);
-      if (id != _requestId) return; // resposta de uma busca antiga
+      final response = await _repo.search(q);
+      if (id != _requestId) return; // response to an older search
+      final results = response.results;
+      _total = response.total;
       _results = results;
       _status = results.isEmpty ? LoadStatus.empty : LoadStatus.success;
+      _rememberPaths(results);
     } on LibwikiException catch (e) {
       if (id != _requestId) return;
       _status = LoadStatus.error;
@@ -106,10 +119,19 @@ class SearchProvider extends ChangeNotifier {
 
   Future<void> retry() => search(_query, force: true);
 
-  /// Chamado quando uma nota é criada: a próxima visita refaz a busca.
+  void _rememberPaths(List<SearchResult> results) {
+    final paths = _paths;
+    if (paths == null) return;
+    for (final r in results) {
+      // Only file items carry the file's own `url`.
+      paths.add(r.path, url: r.type == ResultType.file ? r.url : null);
+    }
+  }
+
+  /// Called when a note is saved: the next visit runs the search again.
   void markStale() => _stale = true;
 
-  // ------------------------------------------------------------ filtros
+  // ------------------------------------------------------------ filters
 
   bool _inPeriod(SearchResult r) {
     final days = _period.days;
@@ -127,7 +149,7 @@ class SearchProvider extends ChangeNotifier {
             _inPeriod(r),
       );
 
-  /// Resultados com filtros e ordenação aplicados.
+  /// Results with filters and sorting applied.
   List<SearchResult> get filtered {
     final list = _apply().toList();
     if (_sort == SortOrder.recent) {
@@ -139,7 +161,7 @@ class SearchProvider extends ChangeNotifier {
 
   List<SearchResult> get visible => filtered.take(_visible).toList();
 
-  /// Contagens por tipo (`null` = Todos), considerando autor e período.
+  /// Counts per type (`null` = Todos), honoring the author and period filters.
   Map<ResultType?, int> get typeCounts {
     final base = _apply(byType: false).toList();
     return {
@@ -149,7 +171,7 @@ class SearchProvider extends ChangeNotifier {
     };
   }
 
-  /// Autores com contagem, considerando tipo e período. Mais frequentes antes.
+  /// Authors with counts, honoring the type and period filters. Most frequent first.
   List<MapEntry<String, int>> get authorCounts {
     final counts = <String, int>{};
     for (final r in _apply(byAuthor: false)) {

@@ -1,10 +1,12 @@
 import '../models/history.dart';
-import '../models/note_input.dart';
+import '../models/note.dart';
 import '../models/related.dart';
 import '../models/search_result.dart';
 
-/// Erro já traduzido para uma mensagem curta em português.
-/// Na API, vem de `{ "error": "mensagem curta" }`.
+/// Shown when the API gives no readable error text.
+const genericErrorMessage = 'Não foi possível carregar. Tente de novo.';
+
+/// An error already translated into a short Portuguese message for the UI.
 class LibwikiException implements Exception {
   const LibwikiException(this.message, {this.statusCode});
 
@@ -15,10 +17,11 @@ class LibwikiException implements Exception {
   String toString() => 'LibwikiException($statusCode): $message';
 }
 
-/// Contrato de acesso a dados. Implementado pelo mock e pela API HTTP.
+/// Data access contract, implemented by the mock and by the HTTP client.
+/// Every method throws [LibwikiException] on failure.
 abstract class LibwikiRepository {
   /// `GET /search?q=`
-  Future<List<SearchResult>> search(String query);
+  Future<SearchResponse> search(String query);
 
   /// `GET /history?path=`
   Future<FileHistory> history(String path);
@@ -27,11 +30,8 @@ abstract class LibwikiRepository {
   Future<List<RelatedFile>> related(String path);
 
   /// `POST /notes`
-  Future<NoteCreated> createNote(NoteInput input);
+  Future<Note> createNote(NoteInput input);
 
-  /// Arquivos indexados para o autocomplete de "Arquivos ligados".
-  Future<List<String>> suggestFiles(String query);
-
-  /// Quando o índice foi atualizado pela última vez (`null` = desconhecido).
-  DateTime? get indexedAt;
+  /// `PUT /notes/{id}`
+  Future<Note> updateNote(int id, NoteInput input);
 }

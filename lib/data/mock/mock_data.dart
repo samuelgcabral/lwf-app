@@ -1,8 +1,11 @@
-/// Dados de exemplo: repositório Java/Spring Boot de uma clínica veterinária.
+/// Sample data: a Java/Spring Boot repository of a veterinary clinic.
 ///
-/// Tudo que o mock devolve (busca, histórico, especialistas, arquivos que
-/// mudam junto) é derivado destas duas listas, então os números batem entre
-/// as telas. Para "agendamento": 28 commits + 11 arquivos + 8 anotações = 47.
+/// Everything the mock returns (search, history, experts, files that change
+/// together) is derived from these lists, so the numbers match across
+/// screens. For "agendamento": 28 commits + 11 files + 8 notes = 47.
+///
+/// Commit, file and note texts are in Portuguese: they are user-facing
+/// content of the sample repository.
 library;
 
 class MockCommit {
@@ -41,7 +44,7 @@ class MockNote {
     this.reviewDate,
   });
 
-  final String id;
+  final int id;
   final String author;
   final String date;
   final String title;
@@ -83,7 +86,7 @@ const cobrancaPath = 'src/main/java/clinica/financeiro/CobrancaService.java';
 const precosPath = 'src/main/java/clinica/financeiro/TabelaPrecos.java';
 const appYmlPath = 'src/main/resources/application.yml';
 
-/// Arquivos indexados (fonte do autocomplete e dos resultados do tipo arquivo).
+/// Indexed files (source of the file-type search results).
 const mockFiles = <String>[
   svcPath,
   ctrlPath,
@@ -373,7 +376,7 @@ const mockCommits = <MockCommit>[
 
 const mockNotes = <MockNote>[
   MockNote(
-    id: 'n1',
+    id: 1,
     author: carlos,
     date: '2026-02-10',
     title: 'Regra de cancelamento de agendamento',
@@ -385,7 +388,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2027-06-01',
   ),
   MockNote(
-    id: 'n2',
+    id: 2,
     author: ana,
     date: '2026-03-12',
     title: 'Por que o retorno em 15 dias é gratuito',
@@ -397,7 +400,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2026-09-01',
   ),
   MockNote(
-    id: 'n3',
+    id: 3,
     author: carlos,
     date: '2026-07-08',
     title: 'Encaixe de emergência fora do expediente',
@@ -408,7 +411,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2027-01-15',
   ),
   MockNote(
-    id: 'n4',
+    id: 4,
     author: beatriz,
     date: '2026-05-06',
     title: 'Telefone obrigatório para confirmar agendamento',
@@ -418,7 +421,7 @@ const mockNotes = <MockNote>[
     tags: ['tutor', 'atendimento'],
   ),
   MockNote(
-    id: 'n5',
+    id: 5,
     author: ana,
     date: '2025-12-23',
     title: 'Liberação automática de horários não confirmados',
@@ -430,7 +433,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2026-12-31',
   ),
   MockNote(
-    id: 'n6',
+    id: 6,
     author: diego,
     date: '2026-02-17',
     title: 'Não remover o índice de horários livres',
@@ -440,7 +443,7 @@ const mockNotes = <MockNote>[
     tags: ['desempenho', 'banco'],
   ),
   MockNote(
-    id: 'n7',
+    id: 7,
     author: fernanda,
     date: '2026-01-20',
     title: 'Observações internas não vão para o tutor',
@@ -451,7 +454,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2027-01-20',
   ),
   MockNote(
-    id: 'n8',
+    id: 8,
     author: ana,
     date: '2026-11-25',
     title: 'Canal de lembrete do tutor',
@@ -463,7 +466,7 @@ const mockNotes = <MockNote>[
     reviewDate: '2027-05-25',
   ),
   MockNote(
-    id: 'n9',
+    id: 9,
     author: fernanda,
     date: '2026-10-31',
     title: 'Intervalo mínimo entre doses de vacina',

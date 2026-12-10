@@ -2,7 +2,10 @@ import '../../core/formatters.dart';
 
 enum HistoryEntryType { commit, note }
 
-/// Item da linha do tempo de `GET /history`: commit ou anotação.
+/// One timeline item of `GET /history`: a commit or a note.
+///
+/// The API uses a single shape for both. For `type == "commit"` use
+/// [hash], [message] and [ticket]; for `type == "note"` use [id] and [title].
 class HistoryEntry {
   const HistoryEntry({
     required this.type,
@@ -25,8 +28,8 @@ class HistoryEntry {
   final String author;
   final DateTime? date;
 
-  /// Notas.
-  final String? id;
+  /// Notes.
+  final int? id;
   final String? title;
 
   /// Commits.
@@ -34,7 +37,7 @@ class HistoryEntry {
   final String? message;
   final String? ticket;
 
-  // Extensões opcionais (fora do contrato mínimo).
+  // Optional extensions (not in the contract).
   final String? body;
   final List<String> tags;
   final DateTime? reviewDate;
@@ -44,31 +47,30 @@ class HistoryEntry {
 
   bool get isNote => type == HistoryEntryType.note;
 
-  /// Título da nota ou mensagem do commit.
-  String get headline => title ?? message ?? '';
+  /// Note title or commit message.
+  String get headline => (isNote ? title : message) ?? title ?? message ?? '';
 
   factory HistoryEntry.fromJson(Map<String, dynamic> json) => HistoryEntry(
         type: json['type'] == 'note'
             ? HistoryEntryType.note
             : HistoryEntryType.commit,
-        author: json['author'] as String? ?? '',
+        author: jsonString(json['author']) ?? '',
         date: parseApiDate(json['date']),
-        id: json['id']?.toString(),
-        hash: json['hash'] as String?,
-        title: json['title'] as String?,
-        message: json['message'] as String?,
-        ticket: json['ticket'] as String?,
-        body: json['body'] as String?,
-        tags: (json['tags'] as List?)?.whereType<String>().toList() ??
-            const [],
+        id: jsonInt(json['id']),
+        hash: jsonString(json['hash']),
+        title: jsonString(json['title']),
+        message: jsonString(json['message']),
+        ticket: jsonString(json['ticket']),
+        body: jsonString(json['body']),
+        tags: jsonStringList(json['tags']),
         reviewDate: parseApiDate(json['reviewDate']),
-        filesChanged: (json['filesChanged'] as num?)?.toInt(),
-        additions: (json['additions'] as num?)?.toInt(),
-        deletions: (json['deletions'] as num?)?.toInt(),
+        filesChanged: jsonInt(json['filesChanged']),
+        additions: jsonInt(json['additions']),
+        deletions: jsonInt(json['deletions']),
       );
 }
 
-/// Quem mais mexeu no arquivo.
+/// Someone who changed the file, with their commit count.
 class Expert {
   const Expert({required this.author, required this.commits});
 
@@ -76,12 +78,12 @@ class Expert {
   final int commits;
 
   factory Expert.fromJson(Map<String, dynamic> json) => Expert(
-        author: json['author'] as String? ?? '',
-        commits: (json['commits'] as num?)?.toInt() ?? 0,
+        author: jsonString(json['author']) ?? '',
+        commits: jsonInt(json['commits']) ?? 0,
       );
 }
 
-/// Resposta de `GET /history?path=`.
+/// Response of `GET /history?path=`.
 class FileHistory {
   const FileHistory({
     required this.path,
@@ -116,14 +118,10 @@ class FileHistory {
   }
 
   factory FileHistory.fromJson(Map<String, dynamic> json) => FileHistory(
-        path: json['path'] as String? ?? '',
-        history: ((json['history'] as List?) ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(HistoryEntry.fromJson)
-            .toList(),
-        experts: ((json['experts'] as List?) ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(Expert.fromJson)
-            .toList(),
+        path: jsonString(json['path']) ?? '',
+        history:
+            jsonObjectList(json['history']).map(HistoryEntry.fromJson).toList(),
+        experts:
+            jsonObjectList(json['experts']).map(Expert.fromJson).toList(),
       );
 }

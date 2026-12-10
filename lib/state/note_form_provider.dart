@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/models/note_input.dart';
+import '../data/models/note.dart';
 import '../data/models/search_result.dart';
 import '../data/repositories/libwiki_repository.dart';
 
 enum NoteField { title, body, files, author }
 
-/// Estado e validação do formulário de nova anotação.
+/// State and validation of the new note form.
 class NoteFormProvider extends ChangeNotifier {
   NoteFormProvider(this._repo, {String? initialPath, DateTime Function()? clock})
       : _clock = clock ?? DateTime.now {
@@ -58,8 +58,8 @@ class NoteFormProvider extends ChangeNotifier {
   void removeFile(String path) =>
       _update(() => _files.remove(path), NoteField.files);
 
-  /// Normaliza (`#Regra de Negócio` → `regra-de-negócio`) e adiciona.
-  /// Devolve `false` se a tag for vazia, repetida ou passar do limite.
+  /// Normalizes (`#Regra de Negócio` → `regra-de-negócio`) and adds the tag.
+  /// Returns `false` if the tag is empty, repeated or over the limit.
   bool addTag(String raw) {
     final tag = raw
         .trim()
@@ -91,7 +91,7 @@ class NoteFormProvider extends ChangeNotifier {
     _notify();
   }
 
-  // --------------------------------------------------------- validação
+  // --------------------------------------------------------- validation
 
   String? errorFor(NoteField field) => switch (field) {
         NoteField.title => _title.trim().isEmpty
@@ -110,13 +110,13 @@ class NoteFormProvider extends ChangeNotifier {
           _author.trim().isEmpty ? 'Informe quem está registrando.' : null,
       };
 
-  /// Erro só aparece depois que o usuário mexeu no campo.
+  /// Errors only show after the user has touched the field.
   String? visibleErrorFor(NoteField field) =>
       _touched.contains(field) ? errorFor(field) : null;
 
   bool get isValid => NoteField.values.every((f) => errorFor(f) == null);
 
-  /// Nomes dos campos obrigatórios que faltam, para o aviso ao lado do botão.
+  /// Names of the missing required fields, for the notice next to the button.
   List<String> get missingFields => [
         for (final f in NoteField.values)
           if (errorFor(f) != null)
@@ -137,7 +137,7 @@ class NoteFormProvider extends ChangeNotifier {
         reviewDate: _reviewDate,
       );
 
-  /// Como a nota vai aparecer nos resultados de busca.
+  /// How the note will look in the search results.
   SearchResult get preview {
     final body = _body.trim();
     final short = body.length > 90
@@ -155,10 +155,10 @@ class NoteFormProvider extends ChangeNotifier {
     );
   }
 
-  // ------------------------------------------------------------- envio
+  // ------------------------------------------------------------- submit
 
-  /// Envia a nota. Devolve a resposta em caso de sucesso, `null` em erro.
-  Future<NoteCreated?> submit() async {
+  /// Sends the note. Returns the saved note on success, `null` on error.
+  Future<Note?> submit() async {
     _touched.addAll(NoteField.values);
     if (!isValid || _submitting) {
       _notify();
@@ -167,7 +167,7 @@ class NoteFormProvider extends ChangeNotifier {
     _submitting = true;
     _submitError = null;
     _notify();
-    NoteCreated? created;
+    Note? created;
     try {
       created = await _repo.createNote(toInput());
     } on LibwikiException catch (e) {
