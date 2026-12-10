@@ -5,10 +5,8 @@
 # A URL da API entra em tempo de build via --dart-define=API_URL.
 # Se a URL mudar, é preciso rodar o workflow de novo (rebuild).
 #
-# ATENÇÃO: lib/core/config.dart tem "const bool useMock = true;".
-# Para o build usar a API real, troque essa linha por:
-#   const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
-# (o workflow já passa USE_MOCK=false).
+# lib/core/config.dart lê USE_MOCK com padrão false (API real); o
+# --dart-define=USE_MOCK=false abaixo só deixa isso explícito.
 
 name: Deploy front-end (S3 + CloudFront)
 
