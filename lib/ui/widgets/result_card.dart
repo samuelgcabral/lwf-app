@@ -8,18 +8,23 @@ import 'link_text.dart';
 import 'tag_chip.dart';
 import 'type_badge.dart';
 
-/// Card de um resultado da busca (commit, arquivo ou anotação).
+/// Card of one search result (commit, file or note).
 class ResultCard extends StatelessWidget {
   const ResultCard({
     super.key,
     required this.result,
     this.onOpenFile,
+    this.query = '',
     this.compact = false,
   });
 
   final SearchResult result;
 
-  /// Abre a página do arquivo. `null` esconde o link.
+  /// Searched text, highlighted on the client when the snippet has no
+  /// `<mark>`.
+  final String query;
+
+  /// Opens the file page. `null` hides the link.
   final VoidCallback? onOpenFile;
   final bool compact;
 
@@ -44,7 +49,8 @@ class ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = result;
     final pill = switch (r.type) {
-      ResultType.note when r.reviewDate != null => ReviewPill(r.reviewDate!),
+      ResultType.note when r.noteReviewDate != null =>
+        ReviewPill(r.noteReviewDate!),
       ResultType.commit when r.ticket != null => Pill(r.ticket!),
       _ => null,
     };
@@ -83,7 +89,7 @@ class ResultCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          HighlightedText(r.snippet),
+          HighlightedText(r.snippet, query: query),
           if (r.type == ResultType.note && r.tags.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
@@ -109,8 +115,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = result;
-    // No arquivo o caminho já está no trecho destacado; mostramos o
-    // "costuma mudar junto" só quando a API mandar (não há campo hoje).
+    // For files the path is already in the snippet, so it is not repeated.
     final pathText = r.type == ResultType.file ? null : r.path;
     final link = r.path.isEmpty || onOpenFile == null
         ? null

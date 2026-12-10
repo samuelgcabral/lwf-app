@@ -9,11 +9,12 @@ import '../../core/theme.dart';
 import '../../data/repositories/libwiki_repository.dart';
 import '../../state/note_form_provider.dart';
 import '../../state/search_provider.dart';
+import '../../state/session_paths.dart';
 import '../widgets/panel.dart';
 import '../widgets/result_card.dart';
 import '../widgets/tag_chip.dart';
 
-/// Tela 3: nova anotação (`/anotacao/nova?path=` opcional).
+/// Screen 3: new note (`/anotacao/nova`, optional `?path=`).
 class NoteFormScreen extends StatelessWidget {
   const NoteFormScreen({super.key, this.initialPath});
 
@@ -78,7 +79,7 @@ class _NoteFormView extends StatelessWidget {
   }
 }
 
-// ----------------------------------------------------------- formulário
+// ----------------------------------------------------------------- form
 
 class _Form extends StatefulWidget {
   const _Form({this.initialPath});
@@ -264,7 +265,8 @@ class _FormState extends State<_Form> {
           _Field(
             label: 'Arquivos ligados',
             required: true,
-            helper: 'Comece a digitar para buscar nos arquivos já indexados.',
+            helper: 'Sugerimos arquivos vistos nas buscas. Ou digite o caminho '
+                'completo e tecle Enter.',
             child: _FilesInput(form: form),
           ),
           _Field(
@@ -373,7 +375,7 @@ class _FormState extends State<_Form> {
   }
 }
 
-/// Arquivos ligados: chips removíveis + autocomplete.
+/// "Arquivos ligados": removable chips plus autocomplete.
 class _FilesInput extends StatefulWidget {
   const _FilesInput({required this.form});
 
@@ -397,7 +399,9 @@ class _FilesInputState extends State<_FilesInput> {
   @override
   Widget build(BuildContext context) {
     final form = widget.form;
-    final repo = context.read<LibwikiRepository>();
+    final paths = context.read<SessionPaths>();
+    List<String> suggest(String text) =>
+        paths.suggest(text, exclude: form.files.toSet());
     final error = form.visibleErrorFor(NoteField.files);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,11 +424,8 @@ class _FilesInputState extends State<_FilesInput> {
               child: RawAutocomplete<String>(
                 textEditingController: _controller,
                 focusNode: _focus,
-                optionsBuilder: (value) async {
-                  if (value.text.trim().isEmpty) return const <String>[];
-                  final found = await repo.suggestFiles(value.text);
-                  return found.where((f) => !form.files.contains(f));
-                },
+                // Paths seen in searches and histories during the session.
+                optionsBuilder: (value) => suggest(value.text),
                 displayStringForOption: fileNameOf,
                 onSelected: (path) {
                   form.addFile(path);
@@ -434,7 +435,17 @@ class _FilesInputState extends State<_FilesInput> {
                   return TextField(
                     controller: controller,
                     focusNode: focus,
-                    onSubmitted: (_) => onSubmit(),
+                    onSubmitted: (text) {
+                      final typed = text.trim();
+                      if (typed.isNotEmpty && suggest(typed).isEmpty) {
+                        // No suggestion: accept the free-typed path.
+                        form.addFile(typed);
+                        controller.clear();
+                        focus.requestFocus();
+                      } else {
+                        onSubmit();
+                      }
+                    },
                     onTapOutside: (_) => form.touch(NoteField.files),
                     style: AppFonts.body(14),
                     decoration: InputDecoration(
@@ -510,7 +521,7 @@ class _FileOptions extends StatelessWidget {
   }
 }
 
-/// Caixa com aparência de campo que contém chips e um input.
+/// A box that looks like a field and holds chips and an input.
 class _ChipBox extends StatelessWidget {
   const _ChipBox({required this.children, this.hasError = false});
 
@@ -541,7 +552,7 @@ class _ChipBox extends StatelessWidget {
   }
 }
 
-/// Rótulo do campo (com * nos obrigatórios) + campo + ajuda.
+/// Field label (with * on required fields), field and help text.
 class _Field extends StatelessWidget {
   const _Field({
     required this.label,
@@ -592,7 +603,7 @@ class _Field extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------- coluna lateral
+// ---------------------------------------------------------- side column
 
 class _SideColumn extends StatelessWidget {
   const _SideColumn();

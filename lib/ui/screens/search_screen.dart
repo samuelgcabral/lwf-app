@@ -12,7 +12,7 @@ import '../widgets/panel.dart';
 import '../widgets/result_card.dart';
 import '../widgets/states.dart';
 
-/// Tela 1: busca e resultados. A consulta vem da URL (`/?q=`).
+/// Screen 1: search and results. The query comes from the URL (`/?q=`).
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, required this.query});
 
@@ -44,7 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _syncWithUrl() {
     lastSearchQuery.value = widget.query;
-    // Após o frame: notificar durante o build não é permitido.
+    // After the frame: notifying during build is not allowed.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<SearchProvider>().search(widget.query);
@@ -58,7 +58,7 @@ class _SearchScreenState extends State<SearchScreen> {
       return;
     }
     context.go(Routes.searchWith(q));
-    // Repetir a mesma busca também recarrega (útil depois de um erro).
+    // Repeating the same search reloads too (useful after an error).
     if (q == widget.query) {
       context.read<SearchProvider>().search(q, force: true);
     }
@@ -102,7 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-// ------------------------------------------------------------------ topo
+// ------------------------------------------------------------------- top
 
 class _Hero extends StatelessWidget {
   const _Hero({
@@ -288,14 +288,16 @@ class _ResultList extends StatelessWidget {
     final p = context.watch<SearchProvider>();
     final filtered = p.filtered;
     final visible = p.visible;
+    // `total` from the API; with filters on, the filtered count.
+    final shown = p.hasActiveFilters ? filtered.length : p.totalCount;
     final compact = AppSizes.isCompact(context);
 
     final heading = Semantics(
       header: true,
       liveRegion: true,
       child: Text(
-        '${filtered.length} '
-        '${filtered.length == 1 ? 'resultado' : 'resultados'} '
+        '$shown '
+        '${shown == 1 ? 'resultado' : 'resultados'} '
         'para “${p.query}”',
         style: AppFonts.heading(compact ? 18 : 20),
       ),
@@ -351,6 +353,7 @@ class _ResultList extends StatelessWidget {
         for (final r in visible) ...[
           ResultCard(
             result: r,
+            query: p.query,
             onOpenFile: r.path.isEmpty
                 ? null
                 : () => context.go(Routes.fileWith(r.path)),
@@ -404,7 +407,7 @@ class _FilterSkeleton extends StatelessWidget {
   }
 }
 
-/// Estado inicial, sem busca: atalhos para a demo.
+/// Initial state, no search yet: shortcuts for the demo.
 class _Suggestions extends StatelessWidget {
   const _Suggestions();
 

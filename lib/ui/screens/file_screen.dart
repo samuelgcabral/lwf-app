@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../data/repositories/libwiki_repository.dart';
 import '../../state/file_provider.dart';
 import '../../state/load_status.dart';
+import '../../state/session_paths.dart';
 import '../widgets/expert_bar.dart';
 import '../widgets/link_text.dart';
 import '../widgets/panel.dart';
@@ -18,7 +19,7 @@ import '../widgets/states.dart';
 import '../widgets/tag_chip.dart';
 import '../widgets/timeline_item.dart';
 
-/// Tela 2: histórico de um arquivo (`/arquivo?path=`).
+/// Screen 2: history of one file (`/arquivo?path=`).
 class FileScreen extends StatelessWidget {
   const FileScreen({super.key, required this.path});
 
@@ -45,8 +46,11 @@ class FileScreen extends StatelessWidget {
       );
     }
     return ChangeNotifierProvider(
-      create: (context) =>
-          FileProvider(context.read<LibwikiRepository>(), path)..load(),
+      create: (context) => FileProvider(
+        context.read<LibwikiRepository>(),
+        path,
+        sessionPaths: context.read<SessionPaths>(),
+      )..load(),
       child: const Scaffold(body: _FileView()),
     );
   }
@@ -161,12 +165,11 @@ class _TopLinks extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header();
 
-  Future<void> _openRepo(BuildContext context, String path) async {
+  Future<void> _openRepo(BuildContext context, String url) async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await launchUrl(
-      Uri.parse(repoFileUrl(path)),
-      webOnlyWindowName: '_blank',
-    );
+    final uri = Uri.tryParse(url);
+    final ok = uri != null &&
+        await launchUrl(uri, webOnlyWindowName: '_blank');
     if (!ok) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Não foi possível abrir o repositório.')),
@@ -215,10 +218,16 @@ class _Header extends StatelessWidget {
       ],
     );
 
+    // `/history` has no `url`: use the one seen in a file search result.
+    final url = context.read<SessionPaths>().urlFor(p.path);
     final buttons = [
-      OutlinedButton(
-        onPressed: () => _openRepo(context, p.path),
-        child: const Text('Abrir no repositório'),
+      Tooltip(
+        message: url ??
+            'Link indisponível: busque o arquivo para obter o endereço.',
+        child: OutlinedButton(
+          onPressed: url == null ? null : () => _openRepo(context, url),
+          child: const Text('Abrir no repositório'),
+        ),
       ),
       FilledButton.icon(
         onPressed: () => context.go(Routes.newNote(p.path)),
