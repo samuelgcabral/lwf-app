@@ -1,11 +1,11 @@
 {
-    "name": "libwiki_app",
-    "short_name": "libwiki_app",
+    "name": "LibWiki",
+    "short_name": "LibWiki",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B2545",
+    "theme_color": "#0B2545",
+    "description": "LibWiki: encontre a regra, a decisão e quem conhece.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,5 +1,5 @@
 ﻿name: libwiki_app
-description: "LibWiki: busca na memória de um sistema legado (Flutter Web)."
+description: "LibWiki: search the memory of a legacy system (Flutter Web)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -65,7 +65,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Logo provisória (trocar pela oficial mantendo o nome do arquivo).
+  # Placeholder logo (replace with the official one, keeping the file name).
   assets:
     - assets/
 

@@ -6,7 +6,7 @@ import '../../core/config.dart';
 import '../../core/router.dart';
 import '../../core/theme.dart';
 
-/// Estrutura comum às três telas: navbar marinho + conteúdo.
+/// Layout shared by the three screens: navy navbar plus content.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, required this.location});
 
@@ -96,7 +96,7 @@ class _Logo extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Logo provisória: troque assets/logo_libwiki.svg pela oficial.
+              // Placeholder logo: replace assets/logo_libwiki.svg with the official one.
               SvgPicture.asset('assets/logo_libwiki.svg', height: 32),
               const SizedBox(width: 10),
               Text.rich(TextSpan(children: [

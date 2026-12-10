@@ -1,38 +1,47 @@
-# Dados mockados do LibWiki
+# LibWiki mock data
 
-Enquanto a API não existe, o app usa `MockLibwikiRepository`
-(`lib/data/repositories/mock_libwiki_repository.dart`), com dados de uma
-clínica veterinária em Java/Spring Boot (`lib/data/mock/mock_data.dart`).
+By default (`USE_MOCK=true`) the app uses `MockLibwikiRepository`
+(`lib/data/repositories/mock_libwiki_repository.dart`) with data from a
+veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 
-Busca, histórico, especialistas e "costuma mudar junto" saem todos do mesmo
-log de commits e anotações, então os números batem entre as telas. Cada
-chamada demora de 300 a 700 ms, para os estados de carregamento aparecerem.
+- Responses are built in the **exact shape of the API contract** (integer ids,
+  `query` and `total`, `yyyy-MM-dd` dates) and parsed with the same code as the
+  HTTP client.
+- Search, history, experts and "Costuma mudar junto" all derive from the same
+  commit and note log, so the numbers match across screens.
+- Each call takes 300 to 700 ms, so loading states are visible.
+- Snippets come with `<mark>` around the searched terms.
 
-## Termos para a demo
+## Search terms for the demo
 
-| O que digitar / abrir | Estado exercitado |
+| Type / open | State exercised |
 |---|---|
-| `agendamento` | Sucesso: 47 resultados (28 commits, 11 arquivos, 8 anotações), filtros, paginação |
-| `remarcação` ou `remarcacao` | Sucesso; acento e maiúsculas não importam |
-| `#128` | Busca por ticket (commit `a1b2c3d`) |
-| `Ana Ribeiro`, `Beatriz` | Busca por autor |
-| `vacina` | Resultados em outro módulo (calendário vacinal) |
-| `erro` | **Erro**: mensagem + botão "Tentar de novo" |
-| `xyzabc` (qualquer termo sem resultado) | **Vazio**: "Nada encontrado" + "Criar anotação" |
-| Filtro Período = "Últimos 30 dias" com `vacina` | Vazio por filtro: "Nenhum resultado com estes filtros" |
+| `agendamento` | Success: 47 results (28 commits, 11 files, 8 notes), filters, "load more" |
+| `remarcação` or `remarcacao` | Success; accents and case don't matter |
+| `#128` | Search by ticket (commit `a1b2c3d`) |
+| `Ana Ribeiro`, `Beatriz` | Search by author |
+| `vacina` | Results in another module (vaccination calendar) |
+| `erro` | **Error**: message plus "Tentar de novo" button |
+| `xyzabc` (any term with no results) | **Empty**: "Nada encontrado" plus "Criar anotação" |
+| Período filter = "Últimos 30 dias" with `vacina` | Empty by filter: "Nenhum resultado com estes filtros" |
 
-## Página do arquivo
+## File page
 
-| Caminho (`/#/arquivo?path=...`) | Estado |
+| Path (`/#/arquivo?path=...`) | State |
 |---|---|
-| `src/main/java/clinica/agendamento/AgendamentoService.java` | Histórico completo: 17 commits, 4 anotações, 5 autores |
-| `src/main/java/clinica/agendamento/RemarcacaoService.java`, `EncaixeEmergenciaPolicy.java`, `NotificacaoAgendamentoJob.java`, `src/main/java/clinica/vacina/CalendarioVacinal.java` | Outros arquivos com notas |
-| Qualquer caminho contendo `erro` | **Erro** |
-| Caminho que não existe, ex.: `src/nao/Existe.java` | **Vazio** |
+| `src/main/java/clinica/agendamento/AgendamentoService.java` | Full history: 17 commits, 4 notes, 5 authors |
+| `src/main/java/clinica/agendamento/RemarcacaoService.java`, `EncaixeEmergenciaPolicy.java`, `NotificacaoAgendamentoJob.java`, `src/main/java/clinica/vacina/CalendarioVacinal.java` | Other files with notes |
+| Any path containing `erro` | **Error** |
+| A path that doesn't exist, e.g. `src/nao/Existe.java` | **Empty** |
 
-## Nova anotação
+## New note
 
-- Salvar guarda a nota em memória: ela **aparece na busca** (por título, texto,
-  tag ou arquivo) e **na linha do tempo** de cada arquivo ligado.
-- Título `erro` simula **falha ao salvar** (o formulário é mantido).
-- Tudo é perdido ao recarregar a página (é só memória).
+- Saving keeps the note in memory: it **shows up in search** (by title, text,
+  tag or file) and **in the timeline** of every linked file.
+- `updateNote` (`PUT /notes/{id}`) also works in memory; there is no edit
+  screen yet.
+- The "Arquivos ligados" autocomplete suggests paths seen in the session, so
+  run a search first (e.g. `agendamento`). A full path typed and confirmed
+  with Enter is accepted too.
+- Title `erro` simulates a **save failure** (the form is kept).
+- Everything is lost when the page is reloaded (memory only).

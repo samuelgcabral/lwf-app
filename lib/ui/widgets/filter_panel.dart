@@ -14,7 +14,7 @@ const _typeLabels = <ResultType?, String>{
   ResultType.note: 'Anotações',
 };
 
-/// Painel lateral de filtros: Tipo, Autor e Período.
+/// Side filter panel: Tipo, Autor and Período.
 class FilterPanel extends StatefulWidget {
   const FilterPanel({super.key, this.inDrawer = false});
 

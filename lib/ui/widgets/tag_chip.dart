@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 
-/// Pílula arredondada genérica (ticket, contagens, datas).
+/// Generic rounded pill (ticket, counts, dates).
 class Pill extends StatelessWidget {
   const Pill(
     this.label, {
@@ -50,7 +50,7 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Tag `#assunto`, opcionalmente removível.
+/// `#topic` tag, optionally removable.
 class TagChip extends StatelessWidget {
   const TagChip(this.tag, {super.key, this.onRemove});
 
@@ -69,7 +69,7 @@ class TagChip extends StatelessWidget {
   }
 }
 
-/// Chip com botão de remover acessível por teclado.
+/// Chip with a keyboard-accessible remove button.
 class RemovableChip extends StatelessWidget {
   const RemovableChip({
     super.key,
@@ -121,7 +121,7 @@ class RemovableChip extends StatelessWidget {
   }
 }
 
-/// "Revisar até DD/MM/AAAA". Fica em âmbar quando a data já passou.
+/// "Revisar até DD/MM/AAAA". Turns amber when the date has passed.
 class ReviewPill extends StatelessWidget {
   const ReviewPill(this.date, {super.key, this.outlined = false});
 

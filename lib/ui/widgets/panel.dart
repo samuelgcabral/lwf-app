@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// Caixa branca com borda suave, sem sombra pesada.
+/// White box with a soft border and no heavy shadow.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -23,8 +23,8 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Material (e não Container) para que hover, foco e ripple de
-    // ListTile/InkWell internos fiquem visíveis sobre o fundo.
+    // Material (not Container) so hover, focus and ripple of inner
+    // ListTile/InkWell stay visible over the background.
     return Material(
       color: color,
       shape: RoundedRectangleBorder(
@@ -42,7 +42,7 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Centraliza o conteúdo na largura máxima de 1440 px, com margens laterais.
+/// Centers content within a 1440 px max width, with side margins.
 class PageContainer extends StatelessWidget {
   const PageContainer({super.key, required this.child, this.vertical = 0});
 
@@ -67,7 +67,7 @@ class PageContainer extends StatelessWidget {
   }
 }
 
-/// Título de seção em Montserrat ExtraBold.
+/// Section title in Montserrat ExtraBold.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.size = 17, this.subtitle});
 

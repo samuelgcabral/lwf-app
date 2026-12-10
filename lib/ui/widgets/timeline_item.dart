@@ -7,8 +7,8 @@ import '../../data/models/search_result.dart';
 import 'tag_chip.dart';
 import 'type_badge.dart';
 
-/// Item da linha do tempo vertical: marcador, data e card.
-/// Anotações: card Névoa com borda ciano. Commits: card branco.
+/// Vertical timeline item: marker, date and card.
+/// Notes: Névoa card with a cyan border. Commits: white card.
 class TimelineItem extends StatelessWidget {
   const TimelineItem({
     super.key,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// Bloco cinza animado usado nos esqueletos de carregamento.
+/// Animated grey block used by loading skeletons.
 class SkeletonBox extends StatefulWidget {
   const SkeletonBox({
     super.key,
@@ -48,7 +48,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
   }
 }
 
-/// Esqueleto de um card de resultado / item da linha do tempo.
+/// Skeleton of a result card or timeline item.
 class SkeletonCard extends StatelessWidget {
   const SkeletonCard({super.key, this.height = 138});
 
@@ -82,7 +82,7 @@ class SkeletonCard extends StatelessWidget {
   }
 }
 
-/// Lista de esqueletos, anunciada a leitores de tela como "Carregando".
+/// List of skeletons, announced to screen readers as "Carregando".
 class LoadingList extends StatelessWidget {
   const LoadingList({super.key, this.count = 4, this.itemHeight = 138});
 
@@ -106,7 +106,7 @@ class LoadingList extends StatelessWidget {
   }
 }
 
-/// Mensagem centralizada para estados vazio e de erro.
+/// Centered message for the empty and error states.
 class StateMessage extends StatelessWidget {
   const StateMessage({
     super.key,

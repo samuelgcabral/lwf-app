@@ -5,7 +5,7 @@ import '../../data/models/related.dart';
 import 'expert_bar.dart';
 import 'panel.dart';
 
-/// Painel "Costuma mudar junto". Cada caminho abre a página daquele arquivo.
+/// "Costuma mudar junto" panel. Each path opens that file's page.
 class RelatedList extends StatelessWidget {
   const RelatedList({super.key, required this.related, required this.onOpen});
 

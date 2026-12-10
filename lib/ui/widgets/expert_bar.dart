@@ -5,7 +5,7 @@ import '../../core/theme.dart';
 import '../../data/models/history.dart';
 import 'panel.dart';
 
-/// Barra horizontal proporcional (trilho cinza + preenchimento ciano).
+/// Proportional horizontal bar (grey track, cyan fill).
 class ProportionBar extends StatelessWidget {
   const ProportionBar({super.key, required this.fraction});
 
@@ -31,7 +31,7 @@ class ProportionBar extends StatelessWidget {
   }
 }
 
-/// Avatar circular com as iniciais.
+/// Round avatar with initials.
 class InitialsAvatar extends StatelessWidget {
   const InitialsAvatar({super.key, required this.name, this.colorIndex = 0});
 
@@ -55,7 +55,7 @@ class InitialsAvatar extends StatelessWidget {
   }
 }
 
-/// Uma linha de "Quem conhece este arquivo".
+/// One row of "Quem conhece este arquivo".
 class ExpertBar extends StatelessWidget {
   const ExpertBar({
     super.key,
@@ -110,7 +110,7 @@ class ExpertBar extends StatelessWidget {
   }
 }
 
-/// Painel "Quem conhece este arquivo".
+/// "Quem conhece este arquivo" panel.
 class ExpertsPanel extends StatelessWidget {
   const ExpertsPanel({super.key, required this.experts, this.limit = 5});
 

@@ -6,7 +6,7 @@ import '../ui/screens/note_form_screen.dart';
 import '../ui/screens/search_screen.dart';
 import '../ui/shell/app_shell.dart';
 
-/// Caminhos e construtores de URL das telas.
+/// Screen paths and URL builders.
 class Routes {
   Routes._();
 
@@ -29,7 +29,7 @@ class Routes {
       : Uri(path: note, queryParameters: {'path': path}).toString();
 }
 
-/// Última busca feita, para "Voltar aos resultados" e o link "Buscar".
+/// Last search run, for "Voltar aos resultados" and the "Buscar" link.
 final lastSearchQuery = ValueNotifier<String>('');
 
 GoRouter createRouter({String initialLocation = Routes.search}) => GoRouter(

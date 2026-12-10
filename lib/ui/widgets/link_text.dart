@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// Link de texto em Ciano Texto, focável por teclado (Tab + Enter),
-/// com destaque visível no foco.
+/// Text link in Ciano Texto, keyboard focusable (Tab + Enter),
+/// with a visible focus highlight.
 class LinkText extends StatelessWidget {
   const LinkText(
     this.label, {

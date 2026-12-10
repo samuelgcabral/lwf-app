@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/models/search_result.dart';
 
-/// Etiqueta COMMIT / ARQUIVO / ANOTAÇÃO.
+/// COMMIT / ARQUIVO / ANOTAÇÃO label.
 class TypeBadge extends StatelessWidget {
   const TypeBadge(this.type, {super.key});
 

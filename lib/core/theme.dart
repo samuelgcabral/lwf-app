@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Tokens de cor da identidade LibWiki. Widgets usam só estes nomes.
+/// LibWiki color tokens. Widgets only use these names.
 class AppColors {
   AppColors._();
 
@@ -30,7 +30,7 @@ class AppColors {
   static const errorSoft = Color(0xFFFDECEA);
   static const skeleton = Color(0xFFE8EDF5);
 
-  /// Fundos dos avatares de iniciais (todos com texto branco legível).
+  /// Initials avatar backgrounds (all readable with white text).
   static const avatars = [
     navy,
     Color(0xFF1F5F8B),
@@ -41,7 +41,7 @@ class AppColors {
   ];
 }
 
-/// Medidas recorrentes.
+/// Recurring sizes.
 class AppSizes {
   AppSizes._();
 
@@ -52,7 +52,7 @@ class AppSizes {
   static const panelRadius = 14.0;
   static const navbarHeight = 72.0;
 
-  /// Abaixo desta largura: filtros em gaveta e colunas empilhadas.
+  /// Below this width: filters in a drawer and stacked columns.
   static const compactBreakpoint = 900.0;
 
   static bool isCompact(BuildContext context) =>
@@ -62,11 +62,11 @@ class AppSizes {
       isCompact(context) ? pagePaddingCompact : pagePadding;
 }
 
-/// Tipografia: Montserrat (títulos), Inter (texto), JetBrains Mono (caminhos).
+/// Typography: Montserrat (titles), Inter (text), JetBrains Mono (paths).
 class AppFonts {
   AppFonts._();
 
-  /// Desligado nos testes para não baixar fontes da internet.
+  /// Off in tests, so fonts are not downloaded.
   static bool useGoogleFonts = true;
 
   static TextStyle heading(double size, {Color color = AppColors.navy}) {
@@ -112,7 +112,7 @@ class AppFonts {
   }
 }
 
-/// [ThemeData] do app. Botão principal marinho, secundário contorno ciano.
+/// App [ThemeData]. Primary button navy, secondary cyan outline.
 class AppTheme {
   AppTheme._();
 
@@ -142,8 +142,8 @@ class AppTheme {
       error: AppColors.error,
     );
 
-    // google_fonts 9 usa o TextTheme do pacote material_ui, então aplicamos
-    // só a família (TextStyle é compatível) ao TextTheme do Flutter.
+    // google_fonts 9 uses the material_ui TextTheme, so only the family is
+    // applied (TextStyle is compatible) to Flutter's TextTheme.
     final textTheme = ThemeData.light().textTheme.apply(
           bodyColor: AppColors.text,
           displayColor: AppColors.navy,
