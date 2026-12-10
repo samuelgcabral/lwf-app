@@ -21,17 +21,22 @@ is in Brazilian Portuguese; code and docs are in English.
 flutter pub get
 
 # Development against the local backend (default: real API at localhost:8080)
-flutter run -d chrome
+flutter run -d chrome --web-port=5000
 
 # Development against another backend
-flutter run -d chrome --dart-define=API_URL=<url>
+flutter run -d chrome --web-port=5000 --dart-define=API_URL=<url>
 
-# Development with sample data (no backend needed)
+# Development with sample data (no backend needed, any port)
 flutter run -d chrome --dart-define=USE_MOCK=true
 
 # Production build (output in build/web)
 flutter build web --release --dart-define=API_URL=<url>
 ```
+
+The API's CORS only allows the CloudFront site and `http://localhost:5000`,
+so local runs against the API must use `--web-port=5000`. The official
+deploy is to AWS (S3 + CloudFront) on every push to `main`; there is no
+GitHub Pages build.
 
 Other commands:
 
