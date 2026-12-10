@@ -4,7 +4,7 @@ import 'package:libwiki_app/app.dart';
 import 'package:libwiki_app/core/theme.dart';
 import 'package:libwiki_app/data/repositories/mock_libwiki_repository.dart';
 
-/// Sobe o app com o mock (latência curta) numa janela do tamanho pedido.
+/// Pumps the app with the mock (short latency) in a window of [size].
 Future<MockLibwikiRepository> pumpApp(
   WidgetTester tester, {
   String location = '/',
@@ -25,15 +25,15 @@ Future<MockLibwikiRepository> pumpApp(
   return repo;
 }
 
-/// Os esqueletos animam para sempre, então `pumpAndSettle` não serve:
-/// avançamos o relógio o bastante para o mock responder.
+/// Skeletons animate forever, so `pumpAndSettle` never settles: advance
+/// the clock enough for the mock to answer.
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
 
-/// Rola até o alvo e toca nele.
+/// Scrolls to the target and taps it.
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pump();

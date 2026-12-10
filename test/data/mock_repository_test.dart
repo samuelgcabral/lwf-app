@@ -1,7 +1,7 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:libwiki_app/core/formatters.dart';
 import 'package:libwiki_app/data/mock/mock_data.dart';
-import 'package:libwiki_app/data/models/note_input.dart';
+import 'package:libwiki_app/data/models/note.dart';
 import 'package:libwiki_app/data/models/search_result.dart';
 import 'package:libwiki_app/data/repositories/libwiki_repository.dart';
 import 'package:libwiki_app/data/repositories/mock_libwiki_repository.dart';
@@ -17,34 +17,56 @@ void main() {
   });
 
   group('normalizeText', () {
-    test('remove acentos e mantém o comprimento', () {
+    test('removes accents and keeps the length', () {
       const text = 'Anotação de Remarcação';
       expect(normalizeText(text), 'anotacao de remarcacao');
       expect(normalizeText(text).length, text.length);
     });
   });
 
-  group('busca', () {
-    test('"agendamento" devolve 47 itens: 28 commits, 11 arquivos, 8 notas',
+  group('search', () {
+    test('"agendamento" returns 47 items: 28 commits, 11 files, 8 notes',
         () async {
-      final results = await repo.search('agendamento');
+      final response = await repo.search('agendamento');
+      final results = response.results;
       int count(ResultType t) => results.where((r) => r.type == t).length;
+      expect(response.query, 'agendamento');
+      expect(response.total, 47);
       expect(results, hasLength(47));
       expect(count(ResultType.commit), 28);
       expect(count(ResultType.file), 11);
       expect(count(ResultType.note), 8);
     });
 
-    test('ignora maiúsculas e acentos', () async {
-      final a = await repo.search('REMARCAÇÃO');
-      final b = await repo.search('remarcacao');
-      expect(a, isNotEmpty);
-      expect(a.length, b.length);
+    test('response has exactly the contract shape', () {
+      final json = repo.searchJson('agendamento');
+      expect(json.keys, unorderedEquals(['query', 'total', 'results']));
+      const itemKeys = [
+        'type', 'id', 'title', 'snippet', 'path', 'author', 'date', 'url',
+      ];
+      final dateFormat = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+      for (final item in json['results'] as List) {
+        final map = item as Map<String, dynamic>;
+        expect(map.keys, unorderedEquals(itemKeys));
+        if (map['type'] == 'note') {
+          expect(map['id'], isA<int>());
+        } else {
+          expect(map['id'], isNull);
+        }
+        if (map['date'] != null) expect(map['date'], matches(dateFormat));
+      }
     });
 
-    test('envolve o termo com <mark> no trecho', () async {
-      final results = await repo.search('agendamento');
-      for (final r in results) {
+    test('ignores case and accents', () async {
+      final a = await repo.search('REMARCAÇÃO');
+      final b = await repo.search('remarcacao');
+      expect(a.results, isNotEmpty);
+      expect(a.total, b.total);
+    });
+
+    test('wraps the term with <mark> in the snippet', () async {
+      final response = await repo.search('agendamento');
+      for (final r in response.results) {
         expect(
           r.snippet.toLowerCase(),
           contains('<mark>agendamento</mark>'),
@@ -53,30 +75,33 @@ void main() {
       }
     });
 
-    test('mark preserva o texto original com acento', () {
+    test('<mark> keeps the original accented text', () {
       final s = markSnippet('Regra de remarcação', ['remarcacao']);
       expect(s, 'Regra de <mark>remarcação</mark>');
     });
 
-    test('busca por ticket e por autor', () async {
-      final byTicket = await repo.search('#128');
+    test('finds by ticket and by author', () async {
+      final byTicket = (await repo.search('#128')).results;
       expect(byTicket.first.hash, 'a1b2c3d');
-      final byAuthor = await repo.search('Beatriz');
-      expect(byAuthor.every((r) => r.type != ResultType.file), isTrue);
+      expect(byTicket.first.ticket, '#128');
+      expect(byTicket.first.title, isNot(contains('#128')));
+      final byAuthor = (await repo.search('Beatriz')).results;
       expect(byAuthor, isNotEmpty);
     });
 
-    test('termo sem resultado devolve lista vazia', () async {
-      expect(await repo.search('xyzabc'), isEmpty);
+    test('a term with no results returns an empty list', () async {
+      final response = await repo.search('xyzabc');
+      expect(response.results, isEmpty);
+      expect(response.total, 0);
     });
 
-    test('"erro" simula falha', () async {
+    test('"erro" simulates a failure', () async {
       expect(repo.search('erro'), throwsA(isA<LibwikiException>()));
     });
   });
 
-  group('histórico e relacionados', () {
-    test('histórico junta commits e notas, mais recente primeiro', () async {
+  group('history and related', () {
+    test('history merges commits and notes, most recent first', () async {
       final h = await repo.history(svcPath);
       expect(h.commitCount, 17);
       expect(h.noteCount, 4);
@@ -85,26 +110,39 @@ void main() {
         expect(dates[i - 1].isBefore(dates[i]), isFalse);
       }
       expect(h.experts.first.author, ana);
+      expect(h.notes.every((n) => n.id != null && n.title != null), isTrue);
+      expect(h.commits.every((c) => c.hash != null && c.message != null),
+          isTrue);
     });
 
-    test('relacionados ordenados pela frequência', () async {
+    test('history entries share one shape', () {
+      final json = repo.historyJson(svcPath);
+      const keys = [
+        'type', 'hash', 'id', 'author', 'date', 'message', 'ticket', 'title',
+      ];
+      for (final e in json['history'] as List) {
+        expect((e as Map).keys, unorderedEquals(keys));
+      }
+    });
+
+    test('related files are sorted by frequency', () async {
       final r = await repo.related(svcPath);
       expect(r.first.path, regraPath);
       expect(r.first.timesChangedTogether, 6);
       expect(r.any((f) => f.path == svcPath), isFalse);
     });
 
-    test('caminho desconhecido devolve histórico vazio', () async {
+    test('an unknown path returns an empty history', () async {
       final h = await repo.history('src/nao/existe.java');
       expect(h.history, isEmpty);
     });
 
-    test('caminho com "erro" simula falha', () async {
+    test('a path with "erro" simulates a failure', () async {
       expect(repo.history('src/erro.java'), throwsA(isA<LibwikiException>()));
     });
   });
 
-  group('criação de nota', () {
+  group('notes', () {
     const input = NoteInput(
       title: 'Prazo de devolução de exames',
       body: 'Resultados de exame ficam disponíveis por 90 dias no portal.',
@@ -113,22 +151,67 @@ void main() {
       author: beatriz,
     );
 
-    test('nota criada reaparece na busca e na linha do tempo', () async {
-      expect(await repo.search('devolução'), isEmpty);
+    test('POST returns the full note', () async {
+      final note = await repo.createNote(input);
+      expect(note.id, isA<int>());
+      expect(note.title, input.title);
+      expect(note.body, input.body);
+      expect(note.files, input.files);
+      expect(note.tags, input.tags);
+      expect(note.author, beatriz);
+      expect(note.createdAt, DateTime(2026, 12, 9));
+    });
+
+    test('a created note shows up in search and in the timeline', () async {
+      expect((await repo.search('devolução')).results, isEmpty);
 
       final created = await repo.createNote(input);
-      expect(created.id, isNotEmpty);
 
-      final results = await repo.search('devolucao');
+      final results = (await repo.search('devolucao')).results;
       expect(results, hasLength(1));
       expect(results.single.type, ResultType.note);
       expect(results.single.id, created.id);
 
       final h = await repo.history(prontuarioPath);
       expect(h.history.first.title, input.title);
+      expect(h.history.first.id, created.id);
     });
 
-    test('valida campos obrigatórios', () async {
+    test('an edited note shows up updated in search and timeline', () async {
+      final created = await repo.createNote(input);
+      final updated = await repo.updateNote(
+        created.id!,
+        const NoteInput(
+          title: 'Prazo de retirada de laudos',
+          body: 'Laudos ficam disponíveis por 120 dias no portal.',
+          files: [prontuarioPath, consultaPath],
+          tags: ['exames', 'laudos'],
+          author: beatriz,
+        ),
+      );
+      expect(updated.id, created.id);
+      expect(updated.createdAt, created.createdAt);
+
+      expect((await repo.search('devolucao')).results, isEmpty);
+      final results = (await repo.search('laudos')).results
+          .where((r) => r.type == ResultType.note)
+          .toList();
+      expect(results.single.id, created.id);
+      expect(results.single.title, 'Prazo de retirada de laudos');
+
+      final h = await repo.history(consultaPath);
+      expect(h.notes.map((n) => n.id), contains(created.id));
+    });
+
+    test('editing an unknown note fails with 404', () async {
+      expect(
+        repo.updateNote(9999, input),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.statusCode, 'statusCode', 404)),
+      );
+    });
+
+    test('validates the fields the server requires', () async {
       expect(
         repo.createNote(const NoteInput(
           title: '', body: 'x', files: [svcPath], tags: [], author: ana,
@@ -137,7 +220,7 @@ void main() {
       );
     });
 
-    test('título "erro" simula falha ao salvar', () async {
+    test('title "erro" simulates a failure on save', () async {
       expect(
         repo.createNote(const NoteInput(
           title: 'Erro', body: 'x', files: [svcPath], tags: [], author: ana,

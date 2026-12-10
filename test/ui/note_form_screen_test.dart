@@ -15,7 +15,7 @@ FilledButton _saveButton(WidgetTester tester) => tester.widget<FilledButton>(
     );
 
 void main() {
-  testWidgets('salvar fica desabilitado até preencher o obrigatório',
+  testWidgets('save stays disabled until the required fields are filled',
       (tester) async {
     await pumpApp(tester, location: Routes.newNote(svcPath));
 
@@ -29,7 +29,7 @@ void main() {
     expect(_saveButton(tester).onPressed, isNull);
   });
 
-  testWidgets('mostra erro de validação ao apagar um campo', (tester) async {
+  testWidgets('shows a validation error when a field is cleared', (tester) async {
     await pumpApp(tester, location: Routes.newNote());
 
     final title = _field('Ex.: Regra de cancelamento de agendamento');
@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Informe um título.'), findsOneWidget);
   });
 
-  testWidgets('prévia acompanha a digitação', (tester) async {
+  testWidgets('the preview follows typing', (tester) async {
     await pumpApp(tester, location: Routes.newNote(svcPath));
 
     await tester.enterText(
@@ -47,11 +47,11 @@ void main() {
       'Horário de almoço da recepção',
     );
     await tester.pump();
-    // Uma vez no campo, outra na prévia.
+    // Once in the field, once in the preview.
     expect(find.text('Horário de almoço da recepção'), findsNWidgets(2));
   });
 
-  testWidgets('salva e volta para o arquivo com a nota na linha do tempo',
+  testWidgets('saves and returns to the file with the note in the timeline',
       (tester) async {
     await pumpApp(tester, location: Routes.newNote(svcPath));
 
@@ -77,7 +77,7 @@ void main() {
     expect(find.textContaining('Anotação salva'), findsOneWidget);
   });
 
-  testWidgets('erro ao salvar mantém o formulário', (tester) async {
+  testWidgets('a save error keeps the form', (tester) async {
     await pumpApp(tester, location: Routes.newNote(svcPath));
 
     await tester.enterText(
@@ -92,5 +92,18 @@ void main() {
 
     expect(find.text('Falha simulada ao salvar a anotação.'), findsOneWidget);
     expect(find.text('Nova anotação'), findsWidgets);
+  });
+
+  testWidgets('Enter adds a free-typed file path as a chip', (tester) async {
+    await pumpApp(tester, location: Routes.newNote());
+
+    final files = _field('+ Adicionar arquivo');
+    await tester.enterText(files, 'src/main/java/clinica/Novo.java');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(find.text('Novo.java'), findsWidgets);
+    expect(find.text('Ligue a anotação a pelo menos um arquivo.'),
+        findsNothing);
   });
 }

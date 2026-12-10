@@ -5,7 +5,7 @@ import 'package:libwiki_app/ui/widgets/result_card.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('mostra resultados, contagens e paginação', (tester) async {
+  testWidgets('shows results, counts and paging', (tester) async {
     await pumpApp(tester, location: '/?q=agendamento');
 
     expect(find.text('47 resultados para “agendamento”'), findsOneWidget);
@@ -17,7 +17,7 @@ void main() {
     expect(find.text('Mostrando 16 de 47'), findsOneWidget);
   });
 
-  testWidgets('filtro de tipo reduz os resultados', (tester) async {
+  testWidgets('type filter narrows the results', (tester) async {
     await pumpApp(tester, location: '/?q=agendamento');
 
     await tapVisible(tester, find.text('Anotações'));
@@ -29,7 +29,7 @@ void main() {
     expect(find.text('47 resultados para “agendamento”'), findsOneWidget);
   });
 
-  testWidgets('Enter no campo faz a busca', (tester) async {
+  testWidgets('Enter in the field runs the search', (tester) async {
     await pumpApp(tester);
     expect(find.text('Por onde começar'), findsOneWidget);
 
@@ -40,19 +40,19 @@ void main() {
     expect(find.textContaining('para “remarcação”'), findsOneWidget);
   });
 
-  testWidgets('estado vazio', (tester) async {
+  testWidgets('empty state', (tester) async {
     await pumpApp(tester, location: '/?q=xyzabc');
     expect(find.text('Nada encontrado'), findsOneWidget);
     expect(find.text('Criar anotação'), findsOneWidget);
   });
 
-  testWidgets('estado de erro com "Tentar de novo"', (tester) async {
+  testWidgets('error state with "Tentar de novo"', (tester) async {
     await pumpApp(tester, location: '/?q=erro');
     expect(find.text('Não deu para carregar'), findsOneWidget);
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
-  testWidgets('abaixo de 900 px os filtros ficam numa gaveta', (tester) async {
+  testWidgets('below 900 px the filters move to a drawer', (tester) async {
     await pumpApp(
       tester,
       location: '/?q=agendamento',
@@ -65,7 +65,7 @@ void main() {
     expect(find.byType(Drawer), findsOneWidget);
   });
 
-  testWidgets('"Ver histórico do arquivo" abre a tela do arquivo',
+  testWidgets('"Ver histórico do arquivo" opens the file screen',
       (tester) async {
     await pumpApp(tester, location: '/?q=agendamento');
 

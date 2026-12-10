@@ -7,7 +7,7 @@ import 'package:libwiki_app/ui/widgets/timeline_item.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('mostra cabeçalho, linha do tempo e painéis laterais',
+  testWidgets('shows header, timeline and side panels',
       (tester) async {
     await pumpApp(tester, location: Routes.fileWith(svcPath));
 
@@ -24,7 +24,7 @@ void main() {
     expect(find.text('Carregar commits mais antigos'), findsOneWidget);
   });
 
-  testWidgets('aba Anotações mostra só as notas', (tester) async {
+  testWidgets('the Anotações tab shows only notes', (tester) async {
     await pumpApp(tester, location: Routes.fileWith(svcPath));
 
     await tapVisible(tester, find.bySemanticsLabel('Anotações, 4'));
@@ -33,17 +33,17 @@ void main() {
     expect(find.text('Regra de cancelamento de agendamento'), findsOneWidget);
   });
 
-  testWidgets('estado de erro', (tester) async {
+  testWidgets('error state', (tester) async {
     await pumpApp(tester, location: Routes.fileWith('src/erro/X.java'));
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
-  testWidgets('estado vazio', (tester) async {
+  testWidgets('empty state', (tester) async {
     await pumpApp(tester, location: Routes.fileWith('src/nao/Existe.java'));
     expect(find.text('Sem histórico ainda'), findsOneWidget);
   });
 
-  testWidgets('em tela estreita a coluna lateral desce', (tester) async {
+  testWidgets('on a narrow screen the side column moves below', (tester) async {
     await pumpApp(
       tester,
       location: Routes.fileWith(svcPath),
