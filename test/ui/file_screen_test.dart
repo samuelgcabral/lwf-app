@@ -35,12 +35,16 @@ void main() {
 
   testWidgets('error state', (tester) async {
     await pumpApp(tester, location: Routes.fileWith('src/erro/X.java'));
+    expect(
+      find.text('Erro no servidor. Tente de novo em instantes.'),
+      findsOneWidget,
+    );
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
-  testWidgets('empty state', (tester) async {
+  testWidgets('404 shows the backend message', (tester) async {
     await pumpApp(tester, location: Routes.fileWith('src/nao/Existe.java'));
-    expect(find.text('Sem histórico ainda'), findsOneWidget);
+    expect(find.text('Arquivo não encontrado'), findsOneWidget);
   });
 
   testWidgets('on a narrow screen the side column moves below', (tester) async {

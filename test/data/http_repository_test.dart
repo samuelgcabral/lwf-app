@@ -104,19 +104,41 @@ void main() {
       fail('expected LibwikiException');
     }
 
-    test('uses the "error" field', () async {
-      final e = await failWith(_json({'error': 'Índice indisponível'}, 503));
-      expect(e.message, 'Índice indisponível');
-      expect(e.statusCode, 503);
+    Map<String, dynamic> body(int status, String mensagem,
+            [List<Map<String, String>> campos = const []]) =>
+        {
+          'timestamp': '2026-12-10T20:00:00',
+          'status': status,
+          'erro': 'Spring',
+          'mensagem': mensagem,
+          'campos': campos,
+        };
+
+    test('404 shows "mensagem"', () async {
+      final e =
+          await failWith(_json(body(404, 'Arquivo não encontrado'), 404));
+      expect(e.message, 'Arquivo não encontrado');
+      expect(e.statusCode, 404);
     });
 
-    test('uses the "message" field', () async {
-      final e = await failWith(_json({'message': 'q é obrigatório'}, 400));
-      expect(e.message, 'q é obrigatório');
+    test('400 with "campos" gives per-field messages', () async {
+      final e = await failWith(_json(
+        body(400, 'Validation failed', [
+          {'campo': 'body', 'mensagem': 'A explicação é obrigatória.'},
+        ]),
+        400,
+      ));
+      expect(e.fieldErrors, {'body': 'A explicação é obrigatória.'});
     });
 
-    test('falls back to the generic message', () async {
-      final e = await failWith(http.Response('<html>oops</html>', 500));
+    test('500 shows the server text, not the Spring message', () async {
+      final e = await failWith(
+          _json(body(500, 'java.lang.IllegalStateException'), 500));
+      expect(e.message, serverErrorMessage);
+    });
+
+    test('a non-JSON error body falls back by status', () async {
+      final e = await failWith(http.Response('<html>oops</html>', 502));
       expect(e.message, genericErrorMessage);
     });
 
@@ -128,7 +150,7 @@ void main() {
       expect(
         repo.search('x'),
         throwsA(isA<LibwikiException>()
-            .having((e) => e.message, 'message', genericErrorMessage)),
+            .having((e) => e.message, 'message', connectionErrorMessage)),
       );
     });
 
@@ -138,7 +160,11 @@ void main() {
         timeout: const Duration(milliseconds: 10),
         client: MockClient((_) => Completer<http.Response>().future),
       );
-      expect(repo.search('x'), throwsA(isA<LibwikiException>()));
+      expect(
+        repo.search('x'),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.message, 'message', connectionErrorMessage)),
+      );
     });
 
     test('default timeout is 15 seconds', () {

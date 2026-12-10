@@ -95,8 +95,21 @@ void main() {
       expect(response.total, 0);
     });
 
-    test('"erro" simulates a failure', () async {
-      expect(repo.search('erro'), throwsA(isA<LibwikiException>()));
+    test('"erro" simulates a 500 without leaking the Spring message', () {
+      expect(
+        repo.search('erro'),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.statusCode, 'statusCode', 500)
+            .having((e) => e.message, 'message', serverErrorMessage)),
+      );
+    });
+
+    test('"offline" simulates no connection', () {
+      expect(
+        repo.search('offline'),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.message, 'message', connectionErrorMessage)),
+      );
     });
   });
 
@@ -132,13 +145,39 @@ void main() {
       expect(r.any((f) => f.path == svcPath), isFalse);
     });
 
-    test('an unknown path returns an empty history', () async {
-      final h = await repo.history('src/nao/existe.java');
-      expect(h.history, isEmpty);
+    test('an unknown path gives 404 "Arquivo não encontrado"', () async {
+      final notFound = isA<LibwikiException>()
+          .having((e) => e.statusCode, 'statusCode', 404)
+          .having((e) => e.message, 'message', 'Arquivo não encontrado');
+      expect(repo.history('src/nao/existe.java'), throwsA(notFound));
+      expect(repo.related('src/nao/existe.java'), throwsA(notFound));
     });
 
-    test('a path with "erro" simulates a failure', () async {
-      expect(repo.history('src/erro.java'), throwsA(isA<LibwikiException>()));
+    test('a path known only from a note is found', () async {
+      await repo.createNote(const NoteInput(
+        title: 'T', body: 'B', files: ['src/Novo.java'], tags: [],
+        author: ana,
+      ));
+      final h = await repo.history('src/Novo.java');
+      expect(h.noteCount, 1);
+    });
+
+    test('a path with "erro" simulates a 500', () async {
+      expect(
+        repo.history('src/erro.java'),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.message, 'message', serverErrorMessage)),
+      );
+    });
+
+    test('error bodies use the backend format', () {
+      final body = repo.errorJson(400, 'Validation failed',
+          campos: const [(campo: 'title', mensagem: 'Obrigatório.')]);
+      expect(body.keys, unorderedEquals(
+          ['timestamp', 'status', 'erro', 'mensagem', 'campos']));
+      expect(body['campos'], [
+        {'campo': 'title', 'mensagem': 'Obrigatório.'},
+      ]);
     });
   });
 
@@ -211,21 +250,36 @@ void main() {
       );
     });
 
-    test('validates the fields the server requires', () async {
+    test('missing required fields give a 400 with one message per field',
+        () async {
       expect(
         repo.createNote(const NoteInput(
-          title: '', body: 'x', files: [svcPath], tags: [], author: ana,
+          title: '', body: ' ', files: [svcPath], tags: [], author: ana,
         )),
-        throwsA(isA<LibwikiException>()),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.statusCode, 'statusCode', 400)
+            .having((e) => e.message, 'message', fieldErrorsMessage)
+            .having((e) => e.fieldErrors.keys, 'fields', ['title', 'body'])),
       );
     });
 
-    test('title "erro" simulates a failure on save', () async {
+    test('title "erro400" simulates server-side field errors', () async {
+      expect(
+        repo.createNote(const NoteInput(
+          title: 'erro400', body: 'x', files: [svcPath], tags: [], author: ana,
+        )),
+        throwsA(isA<LibwikiException>().having(
+            (e) => e.fieldErrors.keys, 'fields', ['title', 'author'])),
+      );
+    });
+
+    test('title "erro" simulates a 500 on save', () async {
       expect(
         repo.createNote(const NoteInput(
           title: 'Erro', body: 'x', files: [svcPath], tags: [], author: ana,
         )),
-        throwsA(isA<LibwikiException>()),
+        throwsA(isA<LibwikiException>()
+            .having((e) => e.message, 'message', serverErrorMessage)),
       );
     });
   });

@@ -15,10 +15,14 @@ import 'libwiki_repository.dart';
 /// API contract and then parsed with the same `fromJson` used by the HTTP
 /// client, so the demo exercises the real parsing code.
 ///
+/// Errors use the backend body `{ timestamp, status, erro, mensagem, campos }`
+/// and go through [LibwikiException.fromResponse], like the HTTP client.
+///
 /// Special inputs (details in docs/README_mock.md):
-/// - search `erro`: simulated failure;
-/// - a path containing `erro` in /history or /related: simulated failure;
-/// - a note titled `erro`: simulated failure on save.
+/// - search `erro`: 500; search `offline`: no connection;
+/// - a path containing `erro` in /history or /related: 500;
+/// - a path with no commits and no notes: 404 "Arquivo não encontrado";
+/// - a note titled `erro`: 500 on save; titled `erro400`: 400 with fields.
 class MockLibwikiRepository implements LibwikiRepository {
   MockLibwikiRepository({
     this.fixedLatency,
@@ -40,6 +44,38 @@ class MockLibwikiRepository implements LibwikiRepository {
         fixedLatency ?? Duration(milliseconds: 300 + _random.nextInt(401)),
       );
 
+  // ------------------------------------------------------------- errors
+
+  /// Error body in the backend format.
+  Map<String, dynamic> errorJson(
+    int status,
+    String mensagem, {
+    List<({String campo, String mensagem})> campos = const [],
+  }) =>
+      {
+        'timestamp': _clock().toIso8601String(),
+        'status': status,
+        'erro': switch (status) {
+          400 => 'Bad Request',
+          404 => 'Not Found',
+          _ => 'Internal Server Error',
+        },
+        'mensagem': mensagem,
+        'campos': [
+          for (final c in campos) {'campo': c.campo, 'mensagem': c.mensagem},
+        ],
+      };
+
+  Never _fail(
+    int status,
+    String mensagem, {
+    List<({String campo, String mensagem})> campos = const [],
+  }) =>
+      throw LibwikiException.fromResponse(
+        status,
+        errorJson(status, mensagem, campos: campos),
+      );
+
   // ------------------------------------------------------------- search
 
   @override
@@ -47,10 +83,11 @@ class MockLibwikiRepository implements LibwikiRepository {
     await _delay();
     final tokens = queryTokens(query);
     if (tokens.length == 1 && tokens.single == 'erro') {
-      throw const LibwikiException(
-        'Não foi possível consultar o índice agora.',
-        statusCode: 503,
-      );
+      // A technical Spring message: the UI must never show it.
+      _fail(500, 'could not execute statement; SQL [n/a]');
+    }
+    if (tokens.length == 1 && tokens.single == 'offline') {
+      throw const LibwikiException.connection();
     }
     return SearchResponse.fromJson(searchJson(query));
   }
@@ -216,11 +253,11 @@ class MockLibwikiRepository implements LibwikiRepository {
 
   void _failIfErrorPath(String path) {
     if (normalizeText(path).contains('erro')) {
-      throw const LibwikiException(
-        'Falha simulada ao carregar o histórico.',
-        statusCode: 500,
-      );
+      _fail(500, 'java.lang.NullPointerException: GitIndex.history');
     }
+    final known = _commits.any((c) => c.files.contains(path)) ||
+        _notes.any((n) => n.files.contains(path));
+    if (!known) _fail(404, 'Arquivo não encontrado');
   }
 
   @override
@@ -304,19 +341,26 @@ class MockLibwikiRepository implements LibwikiRepository {
 
   /// Mirrors the server: title, body and author are required.
   void _validate(NoteInput input) {
-    if (input.title.trim().isEmpty ||
-        input.body.trim().isEmpty ||
-        input.author.trim().isEmpty) {
-      throw const LibwikiException(
-        'Preencha título, explicação e autor.',
-        statusCode: 400,
-      );
+    final campos = [
+      if (input.title.trim().isEmpty)
+        (campo: 'title', mensagem: 'O título é obrigatório.'),
+      if (input.body.trim().isEmpty)
+        (campo: 'body', mensagem: 'A explicação é obrigatória.'),
+      if (input.author.trim().isEmpty)
+        (campo: 'author', mensagem: 'O autor é obrigatório.'),
+    ];
+    if (campos.isNotEmpty) _fail(400, 'Validation failed', campos: campos);
+
+    final title = normalizeText(input.title.trim());
+    if (title == 'erro400') {
+      // Server-side rules the front-end can't check.
+      _fail(400, 'Validation failed', campos: const [
+        (campo: 'title', mensagem: 'Já existe uma anotação com este título.'),
+        (campo: 'author', mensagem: 'Autor não encontrado no repositório.'),
+      ]);
     }
-    if (normalizeText(input.title.trim()) == 'erro') {
-      throw const LibwikiException(
-        'Falha simulada ao salvar a anotação.',
-        statusCode: 500,
-      );
+    if (title == 'erro') {
+      _fail(500, 'org.hibernate.exception.JDBCConnectionException');
     }
   }
 
@@ -356,12 +400,7 @@ class MockLibwikiRepository implements LibwikiRepository {
   Future<Note> updateNote(int id, NoteInput input) async {
     await _delay();
     final i = _notes.indexWhere((n) => n.id == id);
-    if (i < 0) {
-      throw const LibwikiException(
-        'Anotação não encontrada.',
-        statusCode: 404,
-      );
-    }
+    if (i < 0) _fail(404, 'Anotação não encontrada');
     _validate(input);
     final note = _toMock(id, _notes[i].date, input);
     _notes[i] = note;

@@ -90,7 +90,8 @@ void main() {
     await tapVisible(tester, find.text('Salvar anotação'));
     await settle(tester);
 
-    expect(find.text('Falha simulada ao salvar a anotação.'), findsOneWidget);
+    expect(find.text('Erro no servidor. Tente de novo em instantes.'),
+        findsOneWidget);
     expect(find.text('Nova anotação'), findsWidgets);
   });
 
@@ -105,5 +106,33 @@ void main() {
     expect(find.text('Novo.java'), findsWidgets);
     expect(find.text('Ligue a anotação a pelo menos um arquivo.'),
         findsNothing);
+  });
+
+  testWidgets('a 400 shows each server message next to its field',
+      (tester) async {
+    await pumpApp(tester, location: Routes.newNote(svcPath));
+
+    await tester.enterText(
+        _field('Ex.: Regra de cancelamento de agendamento'), 'erro400');
+    await tester.enterText(
+        _field('O que a regra diz e, principalmente, por quê.'), 'texto');
+    await tester.enterText(_field('Seu nome'), 'Ana Ribeiro');
+    await tester.pump();
+
+    await tapVisible(tester, find.text('Salvar anotação'));
+    await settle(tester);
+
+    expect(find.text('Corrija os campos destacados.'), findsOneWidget);
+    expect(find.text('Já existe uma anotação com este título.'),
+        findsOneWidget);
+    expect(find.text('Autor não encontrado no repositório.'), findsOneWidget);
+    expect(_saveButton(tester).onPressed, isNull);
+
+    // Editing a field clears its server message.
+    await tester.enterText(
+        _field('Ex.: Regra de cancelamento de agendamento'), 'Outro título');
+    await tester.pump();
+    expect(find.text('Já existe uma anotação com este título.'), findsNothing);
+    expect(find.text('Autor não encontrado no repositório.'), findsOneWidget);
   });
 }

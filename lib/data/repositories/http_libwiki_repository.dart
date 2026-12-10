@@ -40,10 +40,10 @@ class HttpLibwikiRepository implements LibwikiRepository {
     try {
       response = await request().timeout(timeout);
     } on TimeoutException {
-      throw const LibwikiException(genericErrorMessage);
+      throw const LibwikiException.connection();
     } catch (_) {
       // Network failure, CORS, DNS, connection refused...
-      throw const LibwikiException(genericErrorMessage);
+      throw const LibwikiException.connection();
     }
     return _decode(response);
   }
@@ -60,25 +60,12 @@ class HttpLibwikiRepository implements LibwikiRepository {
 
     final status = response.statusCode;
     if (status < 200 || status >= 300) {
-      throw LibwikiException(
-        _errorText(body) ?? genericErrorMessage,
-        statusCode: status,
-      );
+      throw LibwikiException.fromResponse(status, body);
     }
     if (body is! Map) {
       throw LibwikiException(genericErrorMessage, statusCode: status);
     }
     return body.cast<String, dynamic>();
-  }
-
-  /// The OpenAPI defines no error body: accept `error` or `message`.
-  static String? _errorText(Object? body) {
-    if (body is! Map) return null;
-    for (final key in const ['error', 'message']) {
-      final value = body[key];
-      if (value is String && value.trim().isNotEmpty) return value.trim();
-    }
-    return null;
   }
 
   @override

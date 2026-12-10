@@ -31,7 +31,18 @@ class NoteFormProvider extends ChangeNotifier {
   final Set<NoteField> _touched = {};
   bool _submitting = false;
   String? _submitError;
+
+  /// Messages from a 400 response, shown next to their fields.
+  final Map<NoteField, String> _serverErrors = {};
   bool _disposed = false;
+
+  /// API field names (`campos[].campo`) mapped to form fields.
+  static const _apiFields = {
+    'title': NoteField.title,
+    'body': NoteField.body,
+    'files': NoteField.files,
+    'author': NoteField.author,
+  };
 
   String get title => _title;
   String get body => _body;
@@ -87,13 +98,19 @@ class NoteFormProvider extends ChangeNotifier {
   void _update(VoidCallback change, NoteField field) {
     change();
     _touched.add(field);
-    _submitError = null;
+    // Editing a field clears the server's message for it.
+    _serverErrors.remove(field);
+    if (_serverErrors.isEmpty) _submitError = null;
     _notify();
   }
 
   // --------------------------------------------------------- validation
 
-  String? errorFor(NoteField field) => switch (field) {
+  /// Local validation first, then the server's message for the field.
+  String? errorFor(NoteField field) =>
+      _localErrorFor(field) ?? _serverErrors[field];
+
+  String? _localErrorFor(NoteField field) => switch (field) {
         NoteField.title => _title.trim().isEmpty
             ? 'Informe um título.'
             : _title.trim().length > maxTitle
@@ -117,9 +134,10 @@ class NoteFormProvider extends ChangeNotifier {
   bool get isValid => NoteField.values.every((f) => errorFor(f) == null);
 
   /// Names of the missing required fields, for the notice next to the button.
+  /// Server errors are not "missing": they show next to their fields.
   List<String> get missingFields => [
         for (final f in NoteField.values)
-          if (errorFor(f) != null)
+          if (_localErrorFor(f) != null)
             switch (f) {
               NoteField.title => 'título',
               NoteField.body => 'explicação',
@@ -171,7 +189,19 @@ class NoteFormProvider extends ChangeNotifier {
     try {
       created = await _repo.createNote(toInput());
     } on LibwikiException catch (e) {
-      _submitError = e.message;
+      _serverErrors.clear();
+      final unmatched = <String>[];
+      for (final MapEntry(key: campo, value: message)
+          in e.fieldErrors.entries) {
+        final field = _apiFields[campo];
+        if (field == null) {
+          unmatched.add(message);
+        } else {
+          _serverErrors[field] = message;
+        }
+      }
+      // Messages for fields the form doesn't have go in the banner.
+      _submitError = [e.message, ...unmatched].join(' ');
     } catch (_) {
       _submitError = 'Não foi possível salvar a anotação. Tente de novo.';
     }

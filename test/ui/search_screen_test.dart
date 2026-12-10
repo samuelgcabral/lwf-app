@@ -49,6 +49,9 @@ void main() {
   testWidgets('error state with "Tentar de novo"', (tester) async {
     await pumpApp(tester, location: '/?q=erro');
     expect(find.text('Não deu para carregar'), findsOneWidget);
+    expect(find.text('Erro no servidor. Tente de novo em instantes.'),
+        findsOneWidget);
+    expect(find.textContaining('SQL'), findsNothing);
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
@@ -74,5 +77,12 @@ void main() {
 
     expect(find.text('Linha do tempo'), findsOneWidget);
     expect(find.text('Voltar aos resultados'), findsOneWidget);
+  });
+
+  testWidgets('no connection shows "Sem conexão com o servidor."',
+      (tester) async {
+    await pumpApp(tester, location: '/?q=offline');
+    expect(find.text('Sem conexão com o servidor.'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsOneWidget);
   });
 }

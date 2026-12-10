@@ -343,7 +343,7 @@ class _FormState extends State<_Form> {
             spacing: 16,
             runSpacing: 12,
             children: [
-              if (!form.isValid)
+              if (form.missingFields.isNotEmpty)
                 Text(
                   'Falta preencher: ${form.missingFields.join(', ')}.',
                   style: AppFonts.body(13, color: AppColors.textMuted),
