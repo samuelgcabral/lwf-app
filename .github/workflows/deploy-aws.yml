@@ -1,0 +1,44 @@
+name: Deploy AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+# um deploy por vez; o seguinte espera em vez de misturar versões no bucket
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+
+      - run: flutter pub get
+
+      - run: flutter test
+
+      - run: >
+          flutter build web --release
+          --dart-define=USE_MOCK=false
+          --dart-define=API_URL=https://huzb4olti1.execute-api.us-east-1.amazonaws.com
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::794196173640:role/lwi-ci-role
+          aws-region: us-east-1
+
+      - run: aws s3 sync build/web s3://lwf-bucket-senac2026 --delete --cache-control "no-cache"
+
+      - run: aws cloudfront create-invalidation --distribution-id E1O5C7BFPCGD0N --paths "/*"
