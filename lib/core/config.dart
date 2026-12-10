@@ -1,19 +1,19 @@
 /// Build-time configuration for LibWiki.
 ///
 /// Both values come from `--dart-define`:
-/// - `USE_MOCK` (default `true`): `true` uses in-memory mock data,
-///   `false` calls the real Java backend.
+/// - `USE_MOCK` (default `false`): `false` calls the real Java backend,
+///   `true` uses in-memory sample data.
 /// - `API_URL` (default `http://localhost:8080`): backend base URL.
 ///
 /// Example:
-/// `flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=API_URL=http://localhost:8080`
+/// `flutter run -d chrome --dart-define=USE_MOCK=true` (sample data)
 library;
 
 /// Backend base URL. The DevOps pipeline sets it with this exact name.
 const String apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:8080');
 
 /// `true`: `MockLibwikiRepository`. `false`: `HttpLibwikiRepository`.
-const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
+const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: false);
 
 /// Indexed repository (MVP: a single repository).
 const String repoName = 'clinica-vet';

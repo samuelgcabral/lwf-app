@@ -1,6 +1,6 @@
 # LibWiki mock data
 
-By default (`USE_MOCK=true`) the app uses `MockLibwikiRepository`
+With `--dart-define=USE_MOCK=true` the app uses `MockLibwikiRepository`
 (`lib/data/repositories/mock_libwiki_repository.dart`) with data from a
 veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 

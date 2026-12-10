@@ -6,9 +6,9 @@ heads of people who have left. Search is keyword-based: no AI, no login, a
 single repository.
 
 This repository (`lwf-app`, Dart package `libwiki_app`) is the **Flutter Web**
-front-end. It runs on mock data by default and talks to the Java backend by
-changing two build variables. The UI is in Brazilian Portuguese; code and docs
-are in English.
+front-end. By default it talks to the real Java backend; build it with
+`--dart-define=USE_MOCK=true` to use the in-memory sample data instead. The UI
+is in Brazilian Portuguese; code and docs are in English.
 
 ## Versions
 
@@ -20,14 +20,17 @@ are in English.
 ```bash
 flutter pub get
 
-# Development with mock data
+# Development against the local backend (default: real API at localhost:8080)
 flutter run -d chrome
 
-# Development against the local backend
-flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=API_URL=http://localhost:8080
+# Development against another backend
+flutter run -d chrome --dart-define=API_URL=<url>
+
+# Development with sample data (no backend needed)
+flutter run -d chrome --dart-define=USE_MOCK=true
 
 # Production build (output in build/web)
-flutter build web --release --dart-define=API_URL=<url> --dart-define=USE_MOCK=false
+flutter build web --release --dart-define=API_URL=<url>
 ```
 
 Other commands:
@@ -37,7 +40,7 @@ flutter test      # unit and widget tests
 flutter analyze   # lints
 ```
 
-Search terms that exercise each state (success, empty, error) are listed in
+Search terms that exercise each state with sample data (`USE_MOCK=true`) are in
 [docs/README_mock.md](docs/README_mock.md).
 
 ## Build variables
@@ -48,7 +51,7 @@ Defined in [lib/core/config.dart](lib/core/config.dart) and set with
 | Variable | Default | Meaning |
 |---|---|---|
 | `API_URL` | `http://localhost:8080` | Base URL of the Java backend |
-| `USE_MOCK` | `true` | `true`: in-memory mock data. `false`: real HTTP API |
+| `USE_MOCK` | `false` | `false`: real HTTP API. `true`: in-memory sample data |
 
 The app uses the default `#` URL strategy (`/#/arquivo?path=...`), so static
 hosting on S3/CloudFront needs no route redirects.
