@@ -1,16 +1,16 @@
 /// Configuração central do LibWiki.
 ///
 /// Para trocar os dados mockados pela API real, mude [useMock] para `false`
-/// e rode com `--dart-define=API_BASE_URL=https://sua-api`.
+/// e rode com `--dart-define=API_URL=https://sua-api`.
 library;
 
 /// `true`: usa [MockLibwikiRepository]. `false`: usa a API HTTP.
 const bool useMock = true;
 
 /// Endereço da API. Configurável em tempo de build/execução:
-/// `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080`
+/// `flutter run -d chrome --dart-define=API_URL=http://localhost:8080`
 const String baseUrl = String.fromEnvironment(
-  'API_BASE_URL',
+  'API_URL',
   defaultValue: 'http://localhost:8080',
 );
 

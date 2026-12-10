@@ -58,8 +58,8 @@ const bool useMock = false;
 E informe o endereço da API:
 
 ```bash
-flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
-flutter build web --dart-define=API_BASE_URL=https://api.exemplo
+flutter run -d chrome --dart-define=API_URL=http://localhost:8080
+flutter build web --dart-define=API_URL=https://api.exemplo
 ```
 
 A API precisa liberar CORS para a origem do app.
