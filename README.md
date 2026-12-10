@@ -8,6 +8,15 @@ com um único repositório no MVP.
 Este repositório (`lwf-app`) é o front-end em **Flutter Web**. Ele já roda com
 dados mockados, e trocar para a API real exige mudar uma linha.
 
+## Versões
+
+- **Flutter 3.47.1** (canal stable)
+- **Dart 3.13.1**
+
+O deploy no GitHub Pages
+([.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml))
+usa a mesma versão do Flutter.
+
 ## Como rodar
 
 ```bash
