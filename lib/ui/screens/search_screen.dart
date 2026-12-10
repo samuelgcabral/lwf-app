@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/repo_info.dart';
 import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../state/load_status.dart';
@@ -194,7 +195,7 @@ class _Hero extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Dica: pesquise por termo de negócio, nome de arquivo, '
-              'ticket (#128) ou autor.',
+              'número de ticket ou autor.',
               style: AppFonts.body(13, color: AppColors.textMuted),
             ),
           ],
@@ -407,20 +408,23 @@ class _FilterSkeleton extends StatelessWidget {
   }
 }
 
-/// Initial state, no search yet: shortcuts for the demo.
+/// Initial state, no search yet. With sample data it offers clickable
+/// searches; with the real API, which provides no examples, only guidance.
 class _Suggestions extends StatelessWidget {
   const _Suggestions();
 
-  static const _examples = [
-    'agendamento',
-    'remarcação',
-    'vacina',
-    '#128',
-    'Ana Ribeiro',
+  static const _tips = [
+    'Um termo de negócio, como o nome de uma regra ou de um processo.',
+    'O nome de um arquivo ou de uma classe.',
+    'O número de um ticket citado nos commits.',
+    'O nome de quem fez a alteração.',
   ];
 
   @override
   Widget build(BuildContext context) {
+    final repo = context.read<RepoInfo>();
+    final examples = repo.exampleSearches;
+    final name = repo.name;
     return Panel(
       color: AppColors.mist,
       borderColor: null,
@@ -428,16 +432,31 @@ class _Suggestions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(
+          SectionTitle(
             'Por onde começar',
-            subtitle: 'Exemplos de busca no histórico do clinica-vet:',
+            subtitle: examples.isEmpty
+                ? 'A busca procura em commits, arquivos e anotações. Experimente:'
+                : name == null
+                    ? 'Exemplos de busca:'
+                    : 'Exemplos de busca no histórico do $name:',
           ),
           const SizedBox(height: 16),
+          if (examples.isEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final tip in _tips)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text('• $tip', style: AppFonts.body(14)),
+                  ),
+              ],
+            ),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final e in _examples)
+              for (final e in examples)
                 ActionChip(
                   label: Text(e),
                   labelStyle: AppFonts.body(14, weight: FontWeight.w600,

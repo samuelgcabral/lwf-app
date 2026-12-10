@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/config.dart';
+import '../../core/repo_info.dart';
 import '../../core/formatters.dart';
 import '../../core/router.dart';
 import '../../core/theme.dart';
@@ -138,7 +138,8 @@ class _TopLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = context.read<FileProvider>().path;
-    final dirs = dirSegmentsOf(path);
+    final repoName = context.read<RepoInfo>().name;
+    final dirs = [?repoName, ...dirSegmentsOf(path)];
     final last = lastSearchQuery.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,15 +149,17 @@ class _TopLinks extends StatelessWidget {
           leadingIcon: Icons.arrow_back,
           onTap: () => context.go(Routes.searchWith(last)),
         ),
-        const SizedBox(height: 10),
-        Semantics(
-          label: 'Pasta: ${dirs.join(' / ')}',
-          excludeSemantics: true,
-          child: Text(
-            '$repoName / ${dirs.join(' / ')} /',
-            style: AppFonts.mono(13),
+        if (dirs.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Semantics(
+            label: 'Pasta: ${dirs.join(' / ')}',
+            excludeSemantics: true,
+            child: Text(
+              '${dirs.join(' / ')} /',
+              style: AppFonts.mono(13),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

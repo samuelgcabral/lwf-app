@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'core/config.dart';
 import 'core/router.dart';
+import 'core/repo_info.dart';
 import 'core/theme.dart';
+import 'data/mock/mock_data.dart';
 import 'data/repositories/http_libwiki_repository.dart';
 import 'data/repositories/libwiki_repository.dart';
 import 'data/repositories/mock_libwiki_repository.dart';
@@ -51,6 +53,13 @@ class _LibWikiAppState extends State<LibWikiApp> {
       providers: [
         Provider<LibwikiRepository>.value(value: _repo),
         Provider<SessionPaths>.value(value: _paths),
+        // Mock-only details (repository name, demo searches) stay out of
+        // the real app: the API doesn't provide them.
+        Provider<RepoInfo>.value(
+          value: _repo is MockLibwikiRepository
+              ? mockRepoInfo
+              : RepoInfo.unknown,
+        ),
         ChangeNotifierProvider(
           create: (_) => SearchProvider(_repo, sessionPaths: _paths),
         ),

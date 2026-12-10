@@ -2,22 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libwiki_app/app.dart';
 import 'package:libwiki_app/core/theme.dart';
+import 'package:libwiki_app/data/repositories/libwiki_repository.dart';
 import 'package:libwiki_app/data/repositories/mock_libwiki_repository.dart';
 
-/// Pumps the app with the mock (short latency) in a window of [size].
-Future<MockLibwikiRepository> pumpApp(
+/// Pumps the app in a window of [size], with [repository] or, by default,
+/// the mock (short latency).
+Future<LibwikiRepository> pumpApp(
   WidgetTester tester, {
   String location = '/',
   Size size = const Size(1440, 1000),
+  LibwikiRepository? repository,
 }) async {
   AppFonts.useGoogleFonts = false;
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final repo = MockLibwikiRepository(
-    fixedLatency: const Duration(milliseconds: 10),
-  );
+  final repo = repository ??
+      MockLibwikiRepository(fixedLatency: const Duration(milliseconds: 10));
   await tester.pumpWidget(
     LibWikiApp(repository: repo, initialLocation: location),
   );

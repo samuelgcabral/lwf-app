@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
+import '../../core/repo_info.dart';
 import '../../core/router.dart';
 import '../../core/theme.dart';
 
@@ -34,7 +35,8 @@ class _NavBar extends StatelessWidget {
     final compact = AppSizes.isCompact(context);
     final width = MediaQuery.sizeOf(context).width;
     final veryCompact = width < 600;
-    final showRepoPill = width >= 1000;
+    final repoName = context.read<RepoInfo>().name;
+    final showRepoPill = width >= 1000 && repoName != null;
     final onSearch = location == Routes.search;
 
     return Material(
@@ -62,7 +64,7 @@ class _NavBar extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (showRepoPill) ...[
-                    const _RepoPill(),
+                    _RepoPill(repoName),
                     const SizedBox(width: 20),
                   ],
                   _NewNoteButton(iconOnly: veryCompact),
@@ -164,7 +166,9 @@ class _NavLink extends StatelessWidget {
 }
 
 class _RepoPill extends StatelessWidget {
-  const _RepoPill();
+  const _RepoPill(this.repoName);
+
+  final String repoName;
 
   @override
   Widget build(BuildContext context) {

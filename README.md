@@ -89,13 +89,16 @@ lib/
     screens/                   search, file, new note
     widgets/                   cards, filters, timeline, states...
 assets/logo_libwiki.svg        PLACEHOLDER logo (replace, keep the file name)
-docs/                          layout, mock guide
+docs/                          OpenAPI (api/api-docs.json), layout, mock guide
 test/                          model, mock, HTTP and widget tests
 ```
 
 Colors and fonts live only in `lib/core/theme.dart` (`AppColors`, `AppFonts`).
 
 ## API contract (summary)
+
+Source of truth: [docs/api/api-docs.json](docs/api/api-docs.json) (OpenAPI 3.1
+from the Java team).
 
 All fields may be `null`. Dates are `yyyy-MM-dd` and shown as DD/MM/YYYY.
 
@@ -119,6 +122,10 @@ How the front-end uses it:
 - **Commit ticket pill:** read from a trailing `(#123)` in the commit title,
   or from a `ticket` field if the backend adds one.
 - **"Revisar até" pill on notes:** `reviewDate` if present, otherwise `date`.
+- **Repository name and example searches:** the API provides neither, so with
+  the real API the navbar pill is hidden, the file breadcrumb shows only
+  folders and "Por onde começar" gives generic tips. With `USE_MOCK=true` they
+  show the sample repository (`clinica-vet`) and clickable demo searches.
 - **"Arquivos ligados" autocomplete:** there is no file list endpoint, so it
   suggests paths seen in searches and histories during the session, and also
   accepts a typed path (Enter).
@@ -156,4 +163,5 @@ The backend must allow CORS from the app origin (currently `*`).
   the "Revisar até" pill when `reviewDate` is absent.
 - **Ticket on commit search items:** a `ticket` field would be more reliable
   than parsing the title.
-- No `docs/api/api-docs.json` is in the repo yet: please add the OpenAPI file.
+- **Repository name:** a field or endpoint for it would let the navbar show
+  the indexed repository with the real API.
