@@ -117,9 +117,20 @@ How the front-end uses it:
 - **"Abrir no repositório":** `/history` has no `url`, so the button uses the
   `url` of a `file` search result seen in the session; otherwise it is
   disabled.
-- **Errors:** the error body is not defined. The UI shows `error` or `message`
-  from the body if present, otherwise "Não foi possível carregar. Tente de
-  novo." This covers network failures, a 15 s timeout and any non-2xx status.
+- **Errors:** the backend error body is always
+  `{ timestamp, status, erro, mensagem, campos: [{ campo, mensagem }] }`.
+  The rules live in `LibwikiException.fromResponse`
+  ([lib/data/repositories/libwiki_repository.dart](lib/data/repositories/libwiki_repository.dart)):
+
+  | Case | Shown to the user |
+  |---|---|
+  | 404 | `mensagem` (e.g. "Arquivo não encontrado") |
+  | 400 with `campos` | each `mensagem` next to its field (`title`, `body`, `author`) plus "Corrija os campos destacados." |
+  | 500 | "Erro no servidor. Tente de novo em instantes." |
+  | any other status | "Não foi possível carregar. Tente de novo." |
+  | network failure or 15 s timeout | "Sem conexão com o servidor." |
+
+  Spring's technical texts (`erro`, other `mensagem`s) are never shown.
 - Optional extensions used if present: `hash`, `ticket`, `reviewDate`, `tags`
   on search items; `body`, `tags`, `reviewDate`, `filesChanged`, `additions`,
   `deletions` on history entries.
@@ -128,8 +139,6 @@ The backend must allow CORS from the app origin (currently `*`).
 
 ## To confirm with the Java team
 
-- **Error body format:** `{ "error": ... }`, `{ "message": ... }` or Spring's
-  default? The front-end accepts both keys.
 - **Does `snippet` come with `<mark>`?** Both cases are supported.
 - **Real backend base URL:** the S3/CloudFront deploy workflow uses an API
   Gateway URL; confirm it is final.

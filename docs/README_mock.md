@@ -10,6 +10,8 @@ veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 - Search, history, experts and "Costuma mudar junto" all derive from the same
   commit and note log, so the numbers match across screens.
 - Each call takes 300 to 700 ms, so loading states are visible.
+- Errors use the backend body `{ timestamp, status, erro, mensagem, campos }`
+  and are translated by the same code as the HTTP client.
 - Snippets come with `<mark>` around the searched terms.
 
 ## Search terms for the demo
@@ -21,7 +23,8 @@ veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 | `#128` | Search by ticket (commit `a1b2c3d`) |
 | `Ana Ribeiro`, `Beatriz` | Search by author |
 | `vacina` | Results in another module (vaccination calendar) |
-| `erro` | **Error**: message plus "Tentar de novo" button |
+| `erro` | **Error 500**: "Erro no servidor. Tente de novo em instantes." plus "Tentar de novo" |
+| `offline` | **No connection**: "Sem conexão com o servidor." |
 | `xyzabc` (any term with no results) | **Empty**: "Nada encontrado" plus "Criar anotação" |
 | Período filter = "Últimos 30 dias" with `vacina` | Empty by filter: "Nenhum resultado com estes filtros" |
 
@@ -31,8 +34,8 @@ veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 |---|---|
 | `src/main/java/clinica/agendamento/AgendamentoService.java` | Full history: 17 commits, 4 notes, 5 authors |
 | `src/main/java/clinica/agendamento/RemarcacaoService.java`, `EncaixeEmergenciaPolicy.java`, `NotificacaoAgendamentoJob.java`, `src/main/java/clinica/vacina/CalendarioVacinal.java` | Other files with notes |
-| Any path containing `erro` | **Error** |
-| A path that doesn't exist, e.g. `src/nao/Existe.java` | **Empty** |
+| Any path containing `erro` | **Error 500** |
+| A path with no commits or notes, e.g. `src/nao/Existe.java` | **404**: "Arquivo não encontrado" |
 
 ## New note
 
@@ -43,5 +46,9 @@ veterinary clinic written in Java/Spring Boot (`lib/data/mock/mock_data.dart`).
 - The "Arquivos ligados" autocomplete suggests paths seen in the session, so
   run a search first (e.g. `agendamento`). A full path typed and confirmed
   with Enter is accepted too.
-- Title `erro` simulates a **save failure** (the form is kept).
+- Title `erro` simulates a **500 on save** (the form is kept).
+- Title `erro400` simulates a **400 with `campos`**: messages show next to
+  Título and Autor and clear as each field is edited.
+- Empty title, explanation or author sent to the mock return a 400 with one
+  `campos` entry per field (the form normally blocks this first).
 - Everything is lost when the page is reloaded (memory only).
