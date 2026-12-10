@@ -31,6 +31,19 @@
 
   <title>libwiki_app</title>
   <link rel="manifest" href="manifest.json">
+
+  <!--
+    Flutter web backs each TextField with a hidden native <input> and copies
+    hintText into its placeholder. Some browsers paint that placeholder on
+    focus, showing a duplicate "ghost" hint behind Flutter's own. Hide it.
+  -->
+  <style>
+    input::placeholder,
+    textarea::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+  </style>
 </head>
 <body>
   <!--
