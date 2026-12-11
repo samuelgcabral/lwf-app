@@ -122,10 +122,11 @@ How the front-end uses it:
 - **Commit ticket pill:** read from a trailing `(#123)` in the commit title,
   or from a `ticket` field if the backend adds one.
 - **"Revisar até" pill on notes:** `reviewDate` if present, otherwise `date`.
-- **Repository name and example searches:** the API provides neither, so with
-  the real API the navbar pill is hidden, the file breadcrumb shows only
-  folders and "Por onde começar" gives generic tips. With `USE_MOCK=true` they
-  show the sample repository (`clinica-vet`) and clickable demo searches.
+- **Repository name:** the API doesn't return it, so it is fixed as `repoName`
+  in `lib/core/config.dart` (`clinica-vet`) and shown in the navbar pill and
+  the file breadcrumb. Change it there if the indexed repository changes.
+- **Example searches:** only with `USE_MOCK=true` ("Por onde começar" offers
+  clickable demo terms). With the real API it shows generic tips instead.
 - **"Arquivos ligados" autocomplete:** there is no file list endpoint, so it
   suggests paths seen in searches and histories during the session, and also
   accepts a typed path (Enter).
@@ -163,5 +164,5 @@ The backend must allow CORS from the app origin (currently `*`).
   the "Revisar até" pill when `reviewDate` is absent.
 - **Ticket on commit search items:** a `ticket` field would be more reliable
   than parsing the title.
-- **Repository name:** a field or endpoint for it would let the navbar show
-  the indexed repository with the real API.
+- **Repository name from the API:** a field or endpoint for it would replace
+  the name fixed in `config.dart`.
