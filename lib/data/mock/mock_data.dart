@@ -8,6 +8,7 @@
 /// content of the sample repository.
 library;
 
+import '../../core/config.dart';
 import '../../core/repo_info.dart';
 
 class MockCommit {
@@ -58,7 +59,7 @@ class MockNote {
 
 /// Repository name and demo search shortcuts that match this sample data.
 const mockRepoInfo = RepoInfo(
-  name: 'clinica-vet',
+  name: repoName,
   exampleSearches: ['agendamento', 'remarcação', 'vacina', '#128', 'Ana Ribeiro'],
 );
 

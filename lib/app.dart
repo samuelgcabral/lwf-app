@@ -53,12 +53,12 @@ class _LibWikiAppState extends State<LibWikiApp> {
       providers: [
         Provider<LibwikiRepository>.value(value: _repo),
         Provider<SessionPaths>.value(value: _paths),
-        // Mock-only details (repository name, demo searches) stay out of
-        // the real app: the API doesn't provide them.
+        // Demo searches only make sense with the sample data; the real API
+        // gets just the fixed repository name.
         Provider<RepoInfo>.value(
           value: _repo is MockLibwikiRepository
               ? mockRepoInfo
-              : RepoInfo.unknown,
+              : const RepoInfo(name: repoName),
         ),
         ChangeNotifierProvider(
           create: (_) => SearchProvider(_repo, sessionPaths: _paths),
