@@ -17,7 +17,19 @@ const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: false);
 
 /// Indexed repository (MVP: a single one). The API doesn't return its name,
 /// so it is fixed here. Change it if the indexed repository changes.
-const String repoName = 'clinica-vet';
+const String repoName = 'spring-petclinic';
+
+/// Search shortcuts on the start screen ("Por onde começar") with the real
+/// API. The API has no endpoint for them, so pick terms that return results
+/// in the indexed repository (checked against the API on 2026-12-10).
+const List<String> exampleSearches = [
+  'owner',
+  'visit',
+  'validation',
+  'cache',
+  'PetValidator',
+  'Antoine Rey',
+];
 
 /// Placeholder web address of the mock repository, used by the mock data
 /// to fill `url` fields.

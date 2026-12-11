@@ -123,10 +123,14 @@ How the front-end uses it:
   or from a `ticket` field if the backend adds one.
 - **"Revisar até" pill on notes:** `reviewDate` if present, otherwise `date`.
 - **Repository name:** the API doesn't return it, so it is fixed as `repoName`
-  in `lib/core/config.dart` (`clinica-vet`) and shown in the navbar pill and
-  the file breadcrumb. Change it there if the indexed repository changes.
-- **Example searches:** only with `USE_MOCK=true` ("Por onde começar" offers
-  clickable demo terms). With the real API it shows generic tips instead.
+  in `lib/core/config.dart` (`spring-petclinic`) and shown in the navbar pill
+  and the file breadcrumb. Change it there if the indexed repository changes.
+- **Example searches ("Por onde começar"):** the API has no endpoint for
+  them, so the clickable terms are the `exampleSearches` list in
+  `lib/core/config.dart`. Pick terms that return results in the indexed
+  repository; if the list is empty, the panel shows generic tips. With
+  `USE_MOCK=true` the sample data brings its own name (`clinica-vet`) and
+  terms.
 - **"Arquivos ligados" autocomplete:** there is no file list endpoint, so it
   suggests paths seen in searches and histories during the session, and also
   accepts a typed path (Enter).
@@ -164,5 +168,5 @@ The backend must allow CORS from the app origin (currently `*`).
   the "Revisar até" pill when `reviewDate` is absent.
 - **Ticket on commit search items:** a `ticket` field would be more reliable
   than parsing the title.
-- **Repository name from the API:** a field or endpoint for it would replace
-  the name fixed in `config.dart`.
+- **Repository name and example searches from the API:** a field or endpoint
+  (e.g. popular terms) would replace the values fixed in `config.dart`.
